@@ -21,7 +21,7 @@ spec:
     spec:
       containers:
         - name: mariadb
-          image: public.ecr.aws/docker/library/mariadb:12.3.3
+          image: public.ecr.aws/docker/library/mariadb:12.3.4
           imagePullPolicy: IfNotPresent
           resources:
             requests:
