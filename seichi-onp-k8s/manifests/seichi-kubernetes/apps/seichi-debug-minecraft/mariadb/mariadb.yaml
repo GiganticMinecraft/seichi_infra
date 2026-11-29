@@ -101,7 +101,7 @@ spec:
     generate: false
     key: mcserver-password
 
-  image: public.ecr.aws/docker/library/mariadb:12.3.3
+  image: public.ecr.aws/docker/library/mariadb:12.3.4
   imagePullPolicy: IfNotPresent
 
   port: 3306
