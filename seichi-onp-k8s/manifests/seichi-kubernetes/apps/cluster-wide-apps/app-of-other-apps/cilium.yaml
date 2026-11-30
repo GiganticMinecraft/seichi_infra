@@ -30,10 +30,6 @@ spec:
           enabled: true
         loadBalancer:
           algorithm: maglev
-          # クラスタ外からの TCP は DSR (backend ノードから直接応答)、UDP は SNAT のまま。
-          # 特定の Service だけ戻すときは service.cilium.io/forwarding-mode: snat を付ける。
-          mode: hybrid
-          dsrDispatch: opt
         # Pod netns では socket LB を使わず tc の per-packet LB にする。
         # reverse_sk マップ枯渇で socket termination が漏れ、長寿命の connected UDP
         # ソケット (nginx resolver 等) が消えたバックエンドに張り付くのを避けるため。
