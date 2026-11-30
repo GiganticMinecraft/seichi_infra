@@ -37,12 +37,18 @@ spec:
         # ref. #6144
         socketLB:
           hostNamespaceOnly: true
+        # ens18: 外部入口、ens19: ストレージ網 (Pod からの通信を BPF masquerade するので外せない)、ens20: ノード間
+        devices: [ens18, ens19, ens20]
+        nodePort:
+          directRoutingDevice: ens20
         routingMode: native
         autoDirectNodeRoutes: true
         directRoutingSkipUnreachable: true
         bpf:
           datapathMode: netkit
           lbExternalClusterIP: true
+          # service.cilium.io/forwarding-mode で Service ごとに snat / dsr を切り替えられるようにする
+          lbModeAnnotation: true
           masquerade: true
           distributedLRU:
             enabled: true
