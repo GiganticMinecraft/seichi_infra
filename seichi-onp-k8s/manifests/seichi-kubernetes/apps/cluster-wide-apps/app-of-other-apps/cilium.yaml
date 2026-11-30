@@ -18,10 +18,12 @@ spec:
         k8sServiceHost: 192.168.32.100 # modify it if necessary
         k8sServicePort: 8443
         # cilium-config の変更で agent を自動で入れ替える。1 台ずつにして BGP ピアが同時に落ちないようにする。
+        # Ready 直後は BGP が再確立していないことがあるので、次のノードに進む前に待つ。
         rollOutCiliumPods: true
         updateStrategy:
           rollingUpdate:
             maxUnavailable: 1
+        minReadySeconds: 90
         bgpControlPlane:
           enabled: true
         pprof:
