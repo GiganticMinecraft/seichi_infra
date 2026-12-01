@@ -1,5 +1,5 @@
 FROM ghcr.io/giganticminecraft/chunk-search-rs:sha-265ed4d@sha256:0f0ccab73966d2272bab9bbbc1f7c65245f6b6170db95f11aca20e2f22b740fe AS chunk-search-provider
-FROM ghcr.io/giganticminecraft/seichi_minecraft_server_base:1.0.0-java17-jdk@sha256:9e38a7f7ad860687248f003ffaccf0fd007c8ea5a7c1e0e3e53e874d0f99002d
+FROM ghcr.io/giganticminecraft/seichi_minecraft_server_base:1.0.0-java17-jdk@sha256:4497bd259802e1374030b4e81361bdb8b8a32544453a7183124f889971ccf0e6
 
 ENV VERSION="1.18.2"
 
