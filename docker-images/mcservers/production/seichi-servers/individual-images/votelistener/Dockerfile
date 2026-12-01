@@ -1,4 +1,4 @@
-FROM ghcr.io/giganticminecraft/seichi_minecraft_server_production_common:1.0.0@sha256:1745e69588c228cba7354503ae2f5b38a43e25ce638bb997371c4e983ea6d853
+FROM ghcr.io/giganticminecraft/seichi_minecraft_server_production_common:1.0.0@sha256:af186fff69c5a9052a67ca36193a29ca525958e1ced365fe3a9fd558b818312a
 
 ENV VERSION="1.18.2"
 ENV DIFFICULTY="peaceful"
