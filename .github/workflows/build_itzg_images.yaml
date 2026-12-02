@@ -45,7 +45,7 @@ jobs:
             # renovate: datasource=github-releases depName=itzg/docker-minecraft-server
             upstream_ref: 2026.11.1
             # renovate: datasource=docker depName=eclipse-temurin
-            base_image: eclipse-temurin:17-jre@sha256:ee4019bdd2e65cdb65ce07e5bbeea8f0f986324d5d2829962661bbb6270654ad
+            base_image: eclipse-temurin:17-jre@sha256:ff21ed0524c0abda0820c67c897dea8d53cb0d25316200e46d641684d051e356
 
     steps:
       # 上流のタグは動かせるので、ビルド時点の commit に解決してから context に渡し、
