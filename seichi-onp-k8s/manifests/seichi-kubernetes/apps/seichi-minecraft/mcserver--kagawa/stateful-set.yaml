@@ -50,7 +50,7 @@ spec:
               mountPath: /downloaded-plugins
 
       containers:
-        - image: ghcr.io/giganticminecraft/seichi_minecraft_server_production_kagawa:1.0.0@sha256:7138bddcdb69f5a793e8687d1dbb2c59466a62055b447911671002f8129a6aa8
+        - image: ghcr.io/giganticminecraft/seichi_minecraft_server_production_kagawa:1.0.0@sha256:624fd0d6719fc35f799f7daa8d71db18cd29db9fe9a37b49d8ed74b0069547cd
           name: minecraft
           resources:
             requests:
