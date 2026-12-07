@@ -75,7 +75,7 @@ spec:
               default: ""
       script:
         # AWS CLI と bash が入っている既存のバックアップ用イメージを使う
-        image: ghcr.io/giganticminecraft/pbs-client:1.0.0@sha256:3a9aa4b1c63736ce4268d8a138c4ee238ab7e85732fc6289ba0edec53560e384
+        image: ghcr.io/giganticminecraft/pbs-client:1.0.0@sha256:9dca1e8e70a388b62b853eb56dc13e31488a72bea549e28a388cc7abec5047ab
         command: ["/bin/bash"]
         source: |
           set -uo pipefail
