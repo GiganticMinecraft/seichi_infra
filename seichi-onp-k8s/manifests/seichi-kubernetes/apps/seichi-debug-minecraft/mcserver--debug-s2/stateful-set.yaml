@@ -97,7 +97,7 @@ spec:
             - name: world-download-volume
               mountPath: /downloaded-worlds
         - name: world-extractor
-          image: alpine:3.24
+          image: alpine:3.25
           command:
             - "sh"
             - "-ce"
