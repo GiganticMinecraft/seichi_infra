@@ -21,6 +21,8 @@ jobs:
           terraform_version: v1.17.2
           # wrapper は stdout に "[command]..." 行を混ぜるうえ、その step output も使わないので無効にする
           terraform_wrapper: false
+      - name: Verify terraform binary
+        run: bash "./.github/workflows/scripts/verify-terraform-binary.sh"
 
       - name: Terraform fmt
         run: terraform fmt -check

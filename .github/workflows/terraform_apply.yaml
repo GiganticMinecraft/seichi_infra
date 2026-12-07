@@ -21,6 +21,8 @@ jobs:
         with:
           cli_config_credentials_token: ${{ secrets.TERRAFORM_CLOUD_API_TOKEN }}
           terraform_version: v1.17.2
+      - name: Verify terraform binary
+        run: bash "./.github/workflows/scripts/verify-terraform-binary.sh"
 
       - name: Open tunnel to OnP k8s cluster
         run: bash "./.github/workflows/scripts/open-tunnel-to-onp-k8s-and-export-tf-var-to-github-env.sh"
