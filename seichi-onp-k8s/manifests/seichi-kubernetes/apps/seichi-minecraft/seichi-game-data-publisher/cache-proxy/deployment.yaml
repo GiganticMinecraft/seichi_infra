@@ -102,7 +102,7 @@ spec:
               mountPath: /run
 
         - name: nginx-exporter
-          image: nginx/nginx-prometheus-exporter:1.5.3
+          image: nginx/nginx-prometheus-exporter:1.5.4
           args:
             - "-nginx.scrape-uri=http://127.0.0.1:80/stub_status"
           ports:
