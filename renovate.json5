@@ -283,6 +283,8 @@
       // の更新を止める。terraform_pr.yaml は PR の時点で全 secret を渡して plan を実行するので、
       // マージしなくても Renovate が PR を作っただけで新しいバイナリが動く。
       // 「terraform packages」の enabled: true を上書きするため、packageRules の末尾に置くこと
+      // 解除するときは、12/5 からローテーション完了までに公開された版を Renovate が拾わないよう、
+      // このルールを消す前に allowedVersions などで除外すること
       matchPackageNames: [
         'hashicorp/**',
       ],
