@@ -275,6 +275,19 @@
       ],
       automerge: true,
     },
+    {
+      // 2026-12-05 に HashiCorp の CI からリリース署名鍵と配布用の認証情報が流出した
+      // (https://www.aikido.dev/blog/stolen-hashicorp-release-keys-users-at-risk)。
+      // 署名が正しくても新しいリリースを信用できないため、HashiCorp が認証情報のローテーション完了を
+      // 公表するまで、HashiCorp が配布するもの (terraform 本体、hashicorp/* provider、setup-terraform)
+      // の更新を止める。terraform_pr.yaml は PR の時点で全 secret を渡して plan を実行するので、
+      // マージしなくても Renovate が PR を作っただけで新しいバイナリが動く。
+      // 「terraform packages」の enabled: true を上書きするため、packageRules の末尾に置くこと
+      matchPackageNames: [
+        'hashicorp/**',
+      ],
+      enabled: false,
+    },
   ],
   postUpdateOptions: [
     'gomodTidy',
