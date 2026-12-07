@@ -43,7 +43,7 @@ jobs:
             variant: java17
             upstream_repo: itzg/docker-minecraft-server
             # renovate: datasource=github-releases depName=itzg/docker-minecraft-server
-            upstream_ref: 2026.11.1
+            upstream_ref: 2026.12.0
             # renovate: datasource=docker depName=eclipse-temurin
             base_image: eclipse-temurin:17-jre@sha256:d5ba8a33c5ed157816c148ec3010926438430d197cd435324c9ef17fd86df75f
 
