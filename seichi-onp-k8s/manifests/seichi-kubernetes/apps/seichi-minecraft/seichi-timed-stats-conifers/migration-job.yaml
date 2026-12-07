@@ -39,7 +39,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: migration
-          image: ghcr.io/giganticminecraft/seichi-timed-stats-conifers-database-migration:latest@sha256:73d0ae025f63301e46929cb42a4d3e3735487126b0599f65b4d7d891a22bfbba
+          image: ghcr.io/giganticminecraft/seichi-timed-stats-conifers-database-migration:latest@sha256:af5922534da1b1836de732b97360fe155f1f2ec0ac5fbbf5e39233584c58dddb
           resources:
             requests:
               cpu: 50m
