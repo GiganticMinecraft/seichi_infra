@@ -1,4 +1,4 @@
-FROM ghcr.io/giganticminecraft/seichi_minecraft_server_base:1.0.0-java21-jdk@sha256:4a05cc8a96773a7497b2f3e20f1c908423a58aaa7552b547b138e7fde4f3ad8f
+FROM ghcr.io/giganticminecraft/seichi_minecraft_server_base:1.0.0-java21-jdk@sha256:f52983a419d6872fe09d20b1e75ae536fb1103c227cfee55f0379ad292c2dce3
 
 ENV VERSION="1.21.4"
 ENV DIFFICULTY="normal"
