@@ -1,4 +1,4 @@
-FROM ghcr.io/giganticminecraft/seichi_minecraft_server_production_common:1.0.0@sha256:17b1f3d6034d9fef1b7864ee26f29e3476e532e1de7df16a1474a61d2ed6bd9a
+FROM ghcr.io/giganticminecraft/seichi_minecraft_server_production_common:1.0.0@sha256:a782e8b60f6a0b6b0927bbb159b43b14b64df5f39cc3e0008e9e655a0dbe7c64
 
 # プラグインの設定ファイル
 COPY --link ./additional-plugin-configs /plugins
