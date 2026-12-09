@@ -55,7 +55,7 @@ jobs:
             java_version_component_in_tag: java8-jdk
           - mcserver_base_image_repo: ghcr.io/giganticminecraft/itzg-minecraft-server
             mcserver_base_image_tag: java17
-            mcserver_base_image_digest: "sha256:e647f320d3c921743b6e07c03b296444655c5427d5fbf51d2748d596b971b43c"
+            mcserver_base_image_digest: "sha256:a3f2102f2985f95d034eb519721158078f3853dc3746ec588e9cf1e15886c1ab"
             java_version_component_in_tag: java17-jdk
           - mcserver_base_image_repo: itzg/minecraft-server
             mcserver_base_image_tag: java21-jdk
