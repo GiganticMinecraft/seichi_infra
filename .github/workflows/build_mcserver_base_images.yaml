@@ -59,7 +59,7 @@ jobs:
             java_version_component_in_tag: java17-jdk
           - mcserver_base_image_repo: itzg/minecraft-server
             mcserver_base_image_tag: java21-jdk
-            mcserver_base_image_digest: "sha256:efc2625b7bdbcd41724ac1a07a5a2fe4c14dfbf016d99c01658fe1b0f86a558d"
+            mcserver_base_image_digest: "sha256:2b354437a144772a31692a84bd35207d63d69d131397cf3e7f06c3ab0744ec48"
             java_version_component_in_tag: java21-jdk
 
     steps:
