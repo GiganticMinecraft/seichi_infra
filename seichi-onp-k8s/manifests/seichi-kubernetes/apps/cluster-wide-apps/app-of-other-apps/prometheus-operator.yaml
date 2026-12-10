@@ -97,6 +97,12 @@ spec:
               default_timezone: Asia/Tokyo
             auth:
               disable_login_form: true
+            # disable_login_form はログイン画面のフォームを隠すだけで、API の Basic 認証
+            # (admin パスワード) は既定で有効なまま。grafana は Cloudflare Access なしで
+            # 公開しているので、Basic 認証そのものを無効にする。
+            # 人は GitHub OAuth、自動化はサービスアカウントのトークンで入る。
+            auth.basic:
+              enabled: false
             auth.github:
               enabled: true
               allow_sign_up: true
