@@ -5,7 +5,7 @@ RUN wget \
   -O /root/SrvStopper.jar \
   https://github.com/giganticminecraft/SrvStopper/releases/download/v${SRV_STOPPER_VERSION}/SrvStopper-${SRV_STOPPER_VERSION}.jar
 
-FROM ghcr.io/giganticminecraft/seichi_minecraft_server_base:1.0.0-java17-jdk@sha256:b91923521723f7fd00d38b67910b52a7f7a8aee9e83ae7b1b5d44d943d7d3684
+FROM ghcr.io/giganticminecraft/seichi_minecraft_server_base:1.0.0-java17-jdk@sha256:7a98f8157b64a0e53aa701e362eaf0da5153c3bb11edff374f750d6cd8252661
 
 ENV VERSION="1.18.2"
 ENV DIFFICULTY="peaceful"
