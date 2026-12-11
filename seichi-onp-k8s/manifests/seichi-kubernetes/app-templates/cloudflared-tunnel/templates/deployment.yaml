@@ -37,6 +37,11 @@ spec:
               value: "/root/.cloudflared-origin-cert/cert.pem"
             - name: TUNNEL_CRED_FILE
               value: "/root/.cloudflared/tunnel-cred.json"
+            # エッジとの QUIC 接続の鍵交換をポスト量子ハイブリッド (X25519MLKEM768) に限定し、
+            # 古典の鍵交換 (P-256) へのフォールバックをなくす。http2 プロトコルでは使えない。
+            # https://github.com/GiganticMinecraft/seichi_infra/issues/6950
+            - name: TUNNEL_POST_QUANTUM
+              value: "true"
           volumeMounts:
             - mountPath: "/root/.cloudflared-origin-cert"
               name: cloudflared-tunnel-authorization-certificate
