@@ -145,7 +145,7 @@ spec:
                 /downloaded-plugins
                 /plugins
 
-          image: ghcr.io/giganticminecraft/seichi_minecraft_server_debug_lobby:1.0.0@sha256:9e42ef1a9896216d0a6eddbcddf0b510f02f3fde082e0f266dd1611be7f0fd96
+          image: ghcr.io/giganticminecraft/seichi_minecraft_server_debug_lobby:1.0.0@sha256:16e91daf8d3f290101c06ef22ffbe6746eb14913d2a7f3c48e69feaf88072d90
           name: minecraft
           ports:
             - containerPort: 25565
