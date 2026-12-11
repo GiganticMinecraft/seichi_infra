@@ -9,18 +9,16 @@
     state: present
     key: "{{ lookup('file', '/home/cloudinit/.ssh/id_ed25519.pub') }}"
 
+# sshd_config.d/50-cloud-init.conf sets "PasswordAuthentication yes" and is read
+# before sshd_config, so editing sshd_config has no effect. Put our settings in a
+# drop-in that is read first instead.
 - name: Configure sshd
   become: yes
-  lineinfile:
-    path: "/etc/ssh/sshd_config"
-    regex: "^(#)?{{item.key}}"
-    line: "{{item.key}} {{item.value}}"
-    state: present
-  loop:
-    - { key: "PermitRootLogin", value: "no" }
-    - { key: "PasswordAuthentication", value: "no" } 
- 
-- name: restart sshd
-  become: yes
-  service: name=sshd state=restarted
- 
+  ansible.builtin.copy:
+    src: 00-hardening.conf
+    dest: /etc/ssh/sshd_config.d/00-hardening.conf
+    owner: root
+    group: root
+    mode: "0644"
+    validate: /usr/sbin/sshd -t -f %s
+  notify: reload sshd
