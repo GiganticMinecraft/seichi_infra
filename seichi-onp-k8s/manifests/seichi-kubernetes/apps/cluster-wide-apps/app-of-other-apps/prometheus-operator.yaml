@@ -121,7 +121,7 @@ spec:
               strict_transport_security: true
               content_security_policy: true
           # chart にパスワードを生成させると、ArgoCD のマニフェスト再生成ごとに値が変わって Pod が作り直される。
-          # Secret（monitoring/grafana-admin）は Terraform では管理せず、手で管理している（terraform/onp_cluster_secrets.tf の removed を参照）
+          # Secret は terraform/onp_cluster_secrets.tf で管理している
           admin:
             existingSecret: grafana-admin
           deploymentStrategy:
