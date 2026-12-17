@@ -9,10 +9,14 @@ set -euo pipefail
 #   PR_NUMBER  : コメント先の PR 番号
 #   PLAN_FILE  : terraform plan の出力を保存したファイル
 #   RUN_URL    : この workflow run の URL
+#
+# 任意の環境変数:
+#   COMMENT_KEY: コメントを見分けるキー。root ごとに別のコメントにするときに変える（既定: terraform-plan-comment）
+#   PLAN_TITLE : 見出しに付ける root の名前（例: terraform-aws）
 
 export LC_ALL=C.UTF-8
 
-readonly marker="<!-- terraform-plan-comment -->"
+readonly marker="<!-- ${COMMENT_KEY:-terraform-plan-comment} -->"
 # PR コメントの上限は 65536 文字なので、見出しなどの分を残して plan を切り詰める
 readonly max_plan_chars=60000
 
@@ -27,7 +31,7 @@ fi
 body_file="$(mktemp)"
 cat > "${body_file}" <<EOS
 ${marker}
-### Terraform \`plan\` Succeeded
+### Terraform \`plan\` Succeeded${PLAN_TITLE:+ (${PLAN_TITLE})}
 
 **${summary:-plan の要約行が見つかりませんでした}**
 

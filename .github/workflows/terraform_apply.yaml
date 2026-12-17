@@ -119,3 +119,41 @@ jobs:
           TF_VAR_terraform_github_app_installation_id: ${{ secrets.TF_VAR_TERRAFORM_GITHUB_APP_INSTALLATION_ID }}
           TF_VAR_terraform_github_app_pem: ${{ secrets.TF_VAR_TERRAFORM_GITHUB_APP_PEM }}
           TF_VAR_truenas_exporter_api_key: ${{ secrets.TF_VAR_TRUENAS_EXPORTER_API_KEY }}
+
+  # AWS の土台（terraform-aws/）の apply。
+  # このロール（seichi-infra-bootstrap-apply）には明示的な Deny があり、
+  # 自分自身・権限の境界・削除系の変更は AccessDenied で失敗する。その変更は管理者が手で apply する（terraform-aws/README.md）。
+  tf_apply_aws:
+    name: tf apply (terraform-aws)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # OIDC で AWS のロールを引き受けるため
+      id-token: write
+
+    concurrency: tf_apply_aws_on_main
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4
+        with:
+          terraform_version: v1.17.2
+          terraform_wrapper: false
+      - name: Verify terraform binary
+        run: bash "./.github/workflows/scripts/verify-terraform-binary.sh"
+
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/seichi-infra-bootstrap-apply
+          aws-region: ap-northeast-1
+          # 公開リポジトリなので、ログにアカウント ID を出さない
+          mask-aws-account-id: true
+
+      - run: terraform init -input=false
+        working-directory: "./terraform-aws"
+
+      - name: Terraform apply
+        run: terraform apply -input=false -no-color -auto-approve -lock-timeout=10m
+        working-directory: "./terraform-aws"
+        env:
+          TF_VAR_aws_alert_discord_webhook_url: ${{ secrets.TF_VAR_AWS_ALERT_DISCORD_WEBHOOK_URL }}

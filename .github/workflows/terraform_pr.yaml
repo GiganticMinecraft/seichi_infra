@@ -138,3 +138,62 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PLAN_FILE: ${{ runner.temp }}/tfplan.txt
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+  # AWS の土台（terraform-aws/）の plan。
+  # state のバケットや IAM ロールを管理するので、plan の中身は必ず人が確認すること（terraform-aws/README.md）。
+  tf_plan_aws:
+    name: tf plan (terraform-aws)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # plan の結果を PR にコメントするため
+      pull-requests: write
+      # OIDC で AWS のロールを引き受けるため
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4
+        with:
+          terraform_version: v1.17.2
+          terraform_wrapper: false
+      - name: Verify terraform binary
+        run: bash "./.github/workflows/scripts/verify-terraform-binary.sh"
+
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/seichi-infra-bootstrap-plan
+          aws-region: ap-northeast-1
+          # 公開リポジトリなので、ログにアカウント ID を出さない
+          mask-aws-account-id: true
+
+      - name: Terraform fmt
+        run: terraform fmt -check -recursive
+        working-directory: "./terraform-aws"
+
+      - run: terraform init -input=false
+        working-directory: "./terraform-aws"
+
+      - name: Validate .tf files
+        run: terraform validate -no-color
+        working-directory: "./terraform-aws"
+
+      - name: Plan Terraform infrastructure changes
+        shell: bash
+        run: terraform plan -input=false -no-color -lock-timeout=10m | tee "${RUNNER_TEMP}/tfplan.txt"
+        working-directory: "./terraform-aws"
+        env:
+          TF_VAR_aws_alert_discord_webhook_url: ${{ secrets.TF_VAR_AWS_ALERT_DISCORD_WEBHOOK_URL }}
+
+      - name: Comment result to Pull Request
+        # ログでは secret が伏せられるが、PR のコメントにはファイルの中身がそのまま載るので、アカウント ID を伏せてから貼る
+        run: |
+          sed -i "s/${AWS_ACCOUNT_ID}/***/g" "${PLAN_FILE}"
+          bash "./.github/workflows/scripts/comment-tf-plan-to-pr.sh"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PLAN_FILE: ${{ runner.temp }}/tfplan.txt
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+          COMMENT_KEY: terraform-plan-comment-terraform-aws
+          PLAN_TITLE: terraform-aws
