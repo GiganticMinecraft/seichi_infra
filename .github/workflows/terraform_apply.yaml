@@ -12,6 +12,10 @@ jobs:
   tf_apply:
     name: tf apply
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # OIDC で AWS のロールを引き受け、S3 の state を読み書きするため
+      id-token: write
 
     concurrency: tf_apply_on_main
 
@@ -19,10 +23,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4
         with:
-          cli_config_credentials_token: ${{ secrets.TERRAFORM_CLOUD_API_TOKEN }}
           terraform_version: v1.17.2
       - name: Verify terraform binary
         run: bash "./.github/workflows/scripts/verify-terraform-binary.sh"
+
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/seichi-infra-tfstate-seichi-infra-apply
+          aws-region: ap-northeast-1
+          # 公開リポジトリなので、ログにアカウント ID を出さない
+          mask-aws-account-id: true
 
       - name: Open tunnel to OnP k8s cluster
         run: bash "./.github/workflows/scripts/open-tunnel-to-onp-k8s-and-export-tf-var-to-github-env.sh"

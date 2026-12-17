@@ -19,15 +19,20 @@ Terraform で管理しているインフラの設定をまとめているディ�
    - `Secret` リソースと `Namespace` リソース
    - ArgoCD 本体のブートストラップ（`helm_release`。ArgoCD 以外のアプリケーションは ArgoCD が Pull 型で同期するため Terraform 管理外）
 
-## GitHub Actions + Terraform Cloud での実行
+## GitHub Actions + S3 backend での実行
 
-当リポジトリでは、 Terraform の実行(`plan` / `apply`)を Terraform Cloud に完全に移譲せずに、
- - 実行は GitHub Actions ワークフローにて
- - Terraform の実インフラに関する知識が集約されている `.tfstate` の保存及び同期を Terraform Cloud にて
+当リポジトリでは、
+ - Terraform の実行(`plan` / `apply`)は GitHub Actions ワークフローにて
+ - Terraform の実インフラに関する知識が集約されている `.tfstate` の保存及び同期は AWS の S3 にて
 
 行っています。
 
-次の二つのサブセクションでは、何故すべてを Terraform Cloud で実行せずにこのような構成が行われているか、についての理由を述べます。
+state は S3 のバケット（KMS で暗号化、バージョニングあり）に置き、GitHub Actions は OIDC で IAM ロールを引き受けて読み書きします。
+PR の plan は読み取り用のロール（`seichi-infra-tfstate-seichi-infra-plan`）、main への push の apply は読み書き用のロール（`seichi-infra-tfstate-seichi-infra-apply`）を使います。
+バケット・KMS の鍵・IAM ロールは [`../terraform-aws`](../terraform-aws/) で管理しています。
+以前（2022-05〜2026-12）は state を Terraform Cloud に置いていました。
+
+次の二つのサブセクションでは、何故 Terraform を GitHub Actions 上で実行しているか、についての理由を述べます。
 
 ### 背景にある問題
 
@@ -76,7 +81,7 @@ Kubernetes API サーバーまで TCP 通信ができるようにすると、`k8
 
 ![クラスタAPIを外部公開する仕組みの構成図](../seichi-onp-k8s/cluster-boot-up/docs/diagrams/cluster-api-exposure.drawio.svg)
 
-このセットアップを実現するためには、 `terraform apply` 等を実行するマシン上で `cloudflared access` によるトンネルが作成される必要があります。Terraform Cloud 上ではそのような設定 (`apply` / `plan` の前後で追加のコマンドを走らせるといった指定) は 2022/06/04 時点では不可能だったため、 GitHub Actions ワークフロー上で実現し、Terraform Cloudには `.tfstate` の管理だけを任せています（この制約が現在の HCP Terraform にも当てはまるかは再検証していませんが、現構成で問題なく運用できています）。
+このセットアップを実現するためには、 `terraform apply` 等を実行するマシン上で `cloudflared access` によるトンネルが作成される必要があります。そのため、Terraform は GitHub Actions ワークフロー上で実行しています（以前 state を置いていた Terraform Cloud 上では、2022/06/04 時点でそのような設定ができなかったのが、この構成にした経緯です）。
 
 ## GitHub Actions から渡される Terraform variableについて
 

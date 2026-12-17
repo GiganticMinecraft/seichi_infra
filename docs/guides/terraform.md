@@ -15,7 +15,7 @@ Terraformで管理しているインフラの運用ガイド。
 ## 実行環境
 
 - 実行: GitHub Actions
-- State管理: Terraform Cloud
+- State管理: AWS S3（KMS で暗号化。GitHub Actions は OIDC で IAM ロールを引き受ける。バケット・鍵・ロールは `terraform-aws/` で管理）
 
 ## Cloudflare Tunnel経由のAPI接続
 
@@ -32,5 +32,5 @@ Terraform variableは**すべて小文字のスネークケース**で定義す�
 
 ## 関連リンク
 
-- [Terraform Cloud](https://app.terraform.io/)
+- [terraform-aws/README.md](https://github.com/GiganticMinecraft/seichi_infra/blob/main/terraform-aws/README.md)（state の置き場所と IAM ロール）
 - [GitHub Actions Workflow](https://github.com/GiganticMinecraft/seichi_infra/actions)

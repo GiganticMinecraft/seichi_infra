@@ -34,7 +34,7 @@ Terraform の state を置く AWS の土台を管理する。
 | `seichi-infra-alert-invoke` | EventBridge | Discord への通知の呼び出しだけ |
 
 fork からの PR には OIDC のトークンが渡らないので、外部の人の PR からはどのロールも引き受けられない。
-同じリポジトリのブランチからの PR は plan 用のロールを引き受けられ、state（秘匿値を含む）を読める。これは Terraform Cloud を使っていたときと同じ。
+同じリポジトリのブランチからの PR は plan 用のロールを引き受けられ、state（秘匿値を含む）を読める。これは Terraform Cloud に state を置いていたときと同じ。
 
 `seichi-infra-bootstrap-apply` 以外のロールには、権限の境界 `seichi-infra-ci-boundary` を付けている（state の読み書き、AWS の設定の読み取り、Discord への通知の呼び出しまで）。
 

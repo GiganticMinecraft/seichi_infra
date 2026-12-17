@@ -33,7 +33,7 @@ k8s APIエンドポイントのVIPはkeepalived + HAProxyが保持する `192.16
 2. ローカルマシンからSSH接続設定
 3. cp-1でクラスタ初期化確認
 4. cloudflaredリソースのデプロイ
-5. Terraform Cloud設定
+5. Terraform の kubeconfig を GitHub Actions Secret `TF_VAR_ONP_K8S_KUBECONFIG` に登録（state は S3 にあるので追加の設定は不要）
 6. 初回terraform apply
 7. cloudinitユーザーパスワード変更
 
