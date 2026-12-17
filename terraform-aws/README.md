@@ -69,7 +69,7 @@ CI の apply が通知を出すのは正常（マージした変更が反映さ�
 | 種類 | 名前 | 中身 |
 |---|---|---|
 | Actions の secret | `TF_VAR_AWS_ALERT_DISCORD_WEBHOOK_URL` | Discord の webhook の URL。変数は `sensitive` なので plan の出力には出ない（state には入る） |
-| Actions の変数 | `AWS_ACCOUNT_ID` | ロールの ARN を組み立てるため。秘匿値ではないが、ログでは伏せる（`mask-aws-account-id`） |
+| Actions の secret | `AWS_ACCOUNT_ID` | ロールの ARN を組み立てるため。秘匿値ではないが、secret にしてログでは伏せる（`mask-aws-account-id` も有効） |
 
 ## 初回の apply（バケットがまだないとき）
 
@@ -108,7 +108,7 @@ CI の apply が通知を出すのは正常（マージした変更が反映さ�
    for f in terraform.tfstate terraform.tfstate.backup; do [ -f "$f" ] && shred -u "$f"; done
    ```
 
-5. GitHub の設定を入れる: Actions の変数 `AWS_ACCOUNT_ID`、secret `TF_VAR_AWS_ALERT_DISCORD_WEBHOOK_URL`。
+5. GitHub の設定を入れる: Actions の secret `AWS_ACCOUNT_ID` と `TF_VAR_AWS_ALERT_DISCORD_WEBHOOK_URL`。
 
 6. PR の `tf plan (terraform-aws)` が差分なしで通ることを確かめる。
 

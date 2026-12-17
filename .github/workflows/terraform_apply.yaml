@@ -144,7 +144,7 @@ jobs:
 
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
-          role-to-assume: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/seichi-infra-bootstrap-apply
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/seichi-infra-bootstrap-apply
           aws-region: ap-northeast-1
           # 公開リポジトリなので、ログにアカウント ID を出さない
           mask-aws-account-id: true
