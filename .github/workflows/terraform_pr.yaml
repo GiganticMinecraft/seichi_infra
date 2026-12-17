@@ -185,11 +185,15 @@ jobs:
           TF_VAR_aws_alert_discord_webhook_url: ${{ secrets.TF_VAR_AWS_ALERT_DISCORD_WEBHOOK_URL }}
 
       - name: Comment result to Pull Request
-        run: bash "./.github/workflows/scripts/comment-tf-plan-to-pr.sh"
+        # ログでは secret が伏せられるが、PR のコメントにはファイルの中身がそのまま載るので、アカウント ID を伏せてから貼る
+        run: |
+          sed -i "s/${AWS_ACCOUNT_ID}/***/g" "${PLAN_FILE}"
+          bash "./.github/workflows/scripts/comment-tf-plan-to-pr.sh"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PLAN_FILE: ${{ runner.temp }}/tfplan.txt
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
           COMMENT_KEY: terraform-plan-comment-terraform-aws
           PLAN_TITLE: terraform-aws
