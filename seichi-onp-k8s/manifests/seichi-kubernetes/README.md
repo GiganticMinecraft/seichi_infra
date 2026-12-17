@@ -56,7 +56,7 @@ TCP パケットをそのまま送り届ける必要があります。
 
 Kubernetes 上で動いている(ArgoCD 以外の)すべての追加リソースはPull型の同期を行う ArgoCD によって管理されており、[`apps`](./apps/) ディレクトリ以下の特定のパスに対して行われた変更は ArgoCD によって自動的にクラスタに反映されます。
 
-クラスタのブートストラップ、つまり ArgoCD 自体の管理は [Terraform](../../../terraform/) + [Helm Provider](https://registry.terraform.io/providers/hashicorp/helm/latest/docs) により行われています。そのため、クラスタを新規に作成した時は、Kubernetes にアクセスするための認証情報を GitHub Actions Secret（`TF_VAR_ONP_K8S_KUBECONFIG`）に登録し、Plan + Apply を行うことで ArgoCD とルートプロジェクトを初期化してください（Terraform の実行は GitHub Actions 上で行われ、Terraform Cloud は state 管理のみを担います）。
+クラスタのブートストラップ、つまり ArgoCD 自体の管理は [Terraform](../../../terraform/) + [Helm Provider](https://registry.terraform.io/providers/hashicorp/helm/latest/docs) により行われています。そのため、クラスタを新規に作成した時は、Kubernetes にアクセスするための認証情報を GitHub Actions Secret（`TF_VAR_ONP_K8S_KUBECONFIG`）に登録し、Plan + Apply を行うことで ArgoCD とルートプロジェクトを初期化してください（Terraform の実行は GitHub Actions 上で行われ、state は AWS の S3 に置いています）。
 
 登録すべき認証情報等のより詳細な情報は [`main.tf`](../../../terraform/main.tf) の variable 定義を参照してください。
 

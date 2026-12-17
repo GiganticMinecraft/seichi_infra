@@ -13,16 +13,24 @@ jobs:
       contents: read
       # plan の結果を PR にコメントするため
       pull-requests: write
+      # OIDC で AWS のロールを引き受け、S3 の state を読むため
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4
         with:
-          cli_config_credentials_token: ${{ secrets.TERRAFORM_CLOUD_API_TOKEN }}
           terraform_version: v1.17.2
           # wrapper は stdout に "[command]..." 行を混ぜるうえ、その step output も使わないので無効にする
           terraform_wrapper: false
       - name: Verify terraform binary
         run: bash "./.github/workflows/scripts/verify-terraform-binary.sh"
+
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/seichi-infra-tfstate-seichi-infra-plan
+          aws-region: ap-northeast-1
+          # 公開リポジトリなので、ログにアカウント ID を出さない
+          mask-aws-account-id: true
 
       - name: Terraform fmt
         run: terraform fmt -check

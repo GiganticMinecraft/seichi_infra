@@ -24,12 +24,15 @@ terraform {
     }
   }
 
-  cloud {
-    organization = "GiganticMinecraft"
-
-    workspaces {
-      name = "seichi_infra"
-    }
+  # state は AWS の S3 に置く（バケット・KMS の鍵・IAM ロールは ../terraform-aws で管理）。
+  # GitHub Actions は OIDC で seichi-infra-tfstate-seichi-infra-{plan,apply} のロールを引き受けて読み書きする
+  backend "s3" {
+    bucket       = "giganticminecraft-seichi-infra-tfstate"
+    key          = "seichi_infra/terraform.tfstate"
+    region       = "ap-northeast-1"
+    encrypt      = true
+    kms_key_id   = "alias/seichi-infra-tfstate"
+    use_lockfile = true
   }
 }
 
