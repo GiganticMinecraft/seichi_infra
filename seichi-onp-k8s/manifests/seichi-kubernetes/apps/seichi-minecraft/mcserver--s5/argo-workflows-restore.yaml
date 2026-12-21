@@ -73,7 +73,7 @@ spec:
         # proxmox-backup-client は pbs-client イメージに焼き込まれている。
         # 実行時に Proxmox の CDN へ取りに行くと、疎通しない CDN ノードを掴んだ
         # ときにジョブごと落ちるため (詳細は docker-images/pbs-client/Dockerfile)。
-        image: ghcr.io/giganticminecraft/pbs-client:1.0.0@sha256:9dca1e8e70a388b62b853eb56dc13e31488a72bea549e28a388cc7abec5047ab
+        image: ghcr.io/giganticminecraft/pbs-client:1.0.0@sha256:0bd0b1899277b6792ae8ca2dd6511e3249df508cd6d1eebdaf3ee01c7939f47d
         command: ["/bin/sh", "-c"]
         source: |
           set -e
