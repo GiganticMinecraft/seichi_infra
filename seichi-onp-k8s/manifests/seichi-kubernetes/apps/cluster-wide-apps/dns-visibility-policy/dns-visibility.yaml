@@ -9,9 +9,9 @@
 #   endpoints to enter default-deny mode."
 # - kube-system は対象外。CoreDNS 自身の上流への問い合わせや、Cilium・Hubble など
 #   クラスタの基盤をプロキシ経由にしない。
-# - 明示 Deny (egressDeny) を持つ namespace (seichi-minecraft など 7 つ) では、Deny が
-#   DNS プロキシへの転送より優先されるので、今は何も変わらない。#5672 で明示 Deny を
-#   置き換えると、その namespace でも自動で見えるようになる。
+# - 明示 Deny (egressDeny) を持つ namespace では、Deny が DNS プロキシへの転送より
+#   優先されて DNS が見えない。default-deny-policy は #5672 で明示 Deny を使わない形に
+#   置き換えたので、明示 Deny は使わないこと。
 # - DNS プロキシは cilium-agent に組み込まれているので、agent の再起動中はそのノードの
 #   対象 Pod の名前解決が一時的に遅れたり失敗したりすることがある。
 #   (2026-12-22 に PR 環境で試して問題がないことを確認してから全体に広げた)

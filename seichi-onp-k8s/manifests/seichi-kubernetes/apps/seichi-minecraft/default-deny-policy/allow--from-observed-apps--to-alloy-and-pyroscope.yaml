@@ -11,9 +11,6 @@
 # 両方のリストを揃えて更新すること。
 # 対になる monitoring 側の ingress 許可は
 # apps/cluster-wide-apps/monitoring-default-deny-policy/ にある。
-# 注意: 現状の default-deny は明示 Deny (ingressDeny/egressDeny) 方式のため、
-# policyAuditMode を解除するとこの allow ごと無効化される。解除前に
-# deny 方式の変換が必要 (#5672)
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
