@@ -5,7 +5,8 @@
 # 利用統計 (bStats / MCStats / CoreProtect の統計 / stats.grafana.org) とプラグインの更新確認
 # (GitHub / update.coreprotect.net / spraxdev.github.io) は許可しない。送信元の設定で止める方針。
 #
-# - grafana: grafana.com 443 (プラグインの取得・更新の確認)
+# - grafana: grafana.com 443 (プラグインの取得)、github.com / api.github.com 443 (GitHub OAuth でのログイン。
+#   auth.github の token_url / api_url。止めると人がログインできなくなる)
 # - alertmanager: Discord 443 (アラートの通知)
 # Grafana 製品の利用統計 (stats.grafana.org) は許可しない。各コンポーネントの設定で止める方針。
 apiVersion: cilium.io/v2
@@ -20,6 +21,8 @@ specs:
   egress:
   - toFQDNs:
     - matchName: grafana.com
+    - matchName: github.com
+    - matchName: api.github.com
     toPorts:
     - ports:
       - port: '443'
