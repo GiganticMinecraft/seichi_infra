@@ -1,6 +1,5 @@
 # egress をドメイン単位で制御する準備として、どのワークロードがどのドメインを引いているかを
-# Hubble で見えるようにする (DNS visibility)。まず PR 環境で DNS プロキシ経由にしても
-# 問題がないかを確かめ、問題なければ他の namespace に広げる。
+# Hubble で見えるようにする (DNS visibility)。ここで溜めた記録を、toFQDNs の許可リストの元にする。
 #
 # - DNS (kube-dns 53) を Cilium の DNS プロキシに通す。matchPattern "*" なので問い合わせは
 #   すべて通し、内容を Hubble のフローと hubble_dns_* メトリクスに記録するだけ。
@@ -8,15 +7,25 @@
 #   ならない (DNS 以外の通信はこれまでどおり)。Cilium の Rule.EnableDefaultDeny のコメント:
 #   "This is useful for creating broad-based network policies that will not cause
 #   endpoints to enter default-deny mode."
-# - 明示 Deny (egressDeny) を持つ namespace では、Deny が DNS プロキシへの転送より
-#   優先されて DNS が見えない (seichi-minecraft の portal-backend で確認済み)。
-#   そのため明示 Deny のない PR 環境から試す。明示 Deny 側は #5672 で置き換える。
+# - kube-system は対象外。CoreDNS 自身の上流への問い合わせや、Cilium・Hubble など
+#   クラスタの基盤をプロキシ経由にしない。
+# - 明示 Deny (egressDeny) を持つ namespace (seichi-minecraft など 7 つ) では、Deny が
+#   DNS プロキシへの転送より優先されるので、今は何も変わらない。#5672 で明示 Deny を
+#   置き換えると、その namespace でも自動で見えるようになる。
+# - DNS プロキシは cilium-agent に組み込まれているので、agent の再起動中はそのノードの
+#   対象 Pod の名前解決が一時的に遅れたり失敗したりすることがある。
+#   (2026-12-22 に PR 環境で試して問題がないことを確認してから全体に広げた)
 apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
+kind: CiliumClusterwideNetworkPolicy
 metadata:
   name: dns-visibility
 spec:
-  endpointSelector: {}
+  endpointSelector:
+    matchExpressions:
+      - key: k8s:io.kubernetes.pod.namespace
+        operator: NotIn
+        values:
+          - kube-system
   enableDefaultDeny:
     ingress: false
     egress: false
