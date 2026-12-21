@@ -23,20 +23,6 @@ resource "cloudflare_ruleset" "custom_firewall_rules" {
       }
       enabled = true
     },
-    {
-      action      = "skip"
-      expression  = "(ip.geoip.asnum eq 15169 and http.host eq \"redmine.seichi.click\" and http.request.uri.path eq \"/issues.xml\")"
-      description = "Permit Google App Script to Redmine"
-      # products = ["waf"] は旧 WAF のマネージドルールだけを除外し、新しい Managed Ruleset
-      # （http_request_firewall_managed フェーズ）には効かないので、フェーズごと除外する。
-      action_parameters = {
-        phases = ["http_request_firewall_managed"]
-      }
-      logging = {
-        enabled = true
-      }
-      enabled = true
-    },
   ]
 }
 
