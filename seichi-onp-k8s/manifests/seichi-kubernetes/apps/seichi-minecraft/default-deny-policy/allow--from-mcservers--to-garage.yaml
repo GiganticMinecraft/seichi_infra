@@ -1,0 +1,23 @@
+# #5672 の default-isolation の上で、実際に使われている通信だけを許可する。
+# 許可する通信は、2026-12-20 22:00〜12-21 22:00 (UTC) の 24 時間に Hubble が記録した
+# 通信 (この期間は明示 Deny の audit で全部の通信が AUDIT として残っていた) から作った。
+#
+# mcserver から Garage の S3 API (3900)。
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow--from-mcservers--to-garage
+spec:
+  endpointSelector:
+    matchExpressions:
+    - key: mcserver
+      operator: Exists
+  egress:
+  - toServices:
+    - k8sService:
+        serviceName: garage
+        namespace: garage
+    toPorts:
+    - ports:
+      - port: '3900'
+        protocol: TCP

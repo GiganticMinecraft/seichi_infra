@@ -1,0 +1,28 @@
+# #5672 の default-isolation の上で、実際に使われている通信だけを許可する。
+# 許可する通信は、2026-12-20 22:00〜12-21 22:00 (UTC) の 24 時間に Hubble が記録した
+# 通信 (この期間は明示 Deny の audit で全部の通信が AUDIT として残っていた) から作った。
+#
+# mcserver どうしの 25565 (lobby から各サーバー、s1/s2/s3/s7 の相互)。
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow--between-mcservers
+spec:
+  endpointSelector: &id001
+    matchExpressions:
+    - key: mcserver
+      operator: Exists
+  ingress:
+  - fromEndpoints:
+    - *id001
+    toPorts:
+    - ports:
+      - port: '25565'
+        protocol: TCP
+  egress:
+  - toEndpoints:
+    - *id001
+    toPorts:
+    - ports:
+      - port: '25565'
+        protocol: TCP

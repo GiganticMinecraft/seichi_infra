@@ -1,0 +1,93 @@
+# #5672 の default-isolation の上で、実際に使われている通信だけを許可する。
+# 許可する通信は、2026-12-20 22:00〜12-21 22:00 (UTC) の 24 時間に Hubble が記録した
+# 通信 (この期間は明示 Deny の audit で全部の通信が AUDIT として残っていた) から作った。
+#
+# seichi-portal の中の通信:
+# - frontend → backend 9000
+# - backend → meilisearch 7700 / portal-valkey 6379 / rabbitmq 5672
+# - debezium → rabbitmq 5672 (debezium 側の egress は allow--from-seichi-portal-debezium--to-datastores.yaml)
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow--seichi-portal
+specs:
+- endpointSelector:
+    matchLabels:
+      app: seichi-portal-frontend
+  egress:
+  - toEndpoints:
+    - matchLabels:
+        app: seichi-portal-backend
+    toPorts:
+    - ports:
+      - port: '9000'
+        protocol: TCP
+- endpointSelector:
+    matchLabels:
+      app: seichi-portal-backend
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        app: seichi-portal-frontend
+    toPorts:
+    - ports:
+      - port: '9000'
+        protocol: TCP
+- endpointSelector:
+    matchLabels:
+      app: seichi-portal-backend
+  egress:
+  - toEndpoints:
+    - &id001
+      matchLabels:
+        app.kubernetes.io/instance: seichi-portal-meilisearch
+    toPorts:
+    - ports:
+      - port: '7700'
+        protocol: TCP
+  - toEndpoints:
+    - &id002
+      matchLabels:
+        app.kubernetes.io/instance: seichi-portal-valkey
+    toPorts:
+    - ports:
+      - port: '6379'
+        protocol: TCP
+  - toEndpoints:
+    - matchLabels:
+        app: seichi-portal-rabbitmq
+    toPorts:
+    - ports:
+      - port: '5672'
+        protocol: TCP
+- endpointSelector: *id001
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        app: seichi-portal-backend
+    toPorts:
+    - ports:
+      - port: '7700'
+        protocol: TCP
+- endpointSelector: *id002
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        app: seichi-portal-backend
+    toPorts:
+    - ports:
+      - port: '6379'
+        protocol: TCP
+- endpointSelector:
+    matchLabels:
+      app: seichi-portal-rabbitmq
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        app: seichi-portal-backend
+    - matchLabels:
+        app: seichi-portal-debezium
+    toPorts:
+    - ports:
+      - port: '5672'
+        protocol: TCP

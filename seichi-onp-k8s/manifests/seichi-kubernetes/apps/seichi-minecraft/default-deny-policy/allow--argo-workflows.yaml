@@ -1,0 +1,78 @@
+# #5672 の default-isolation の上で、実際に使われている通信だけを許可する。
+# 許可する通信は、2026-12-20 22:00〜12-21 22:00 (UTC) の 24 時間に Hubble が記録した
+# 通信 (この期間は明示 Deny の audit で全部の通信が AUDIT として残っていた) から作った。
+#
+# Argo Workflows の Pod (workflows.argoproj.io/completed ラベルを持つ Pod) の通信:
+# - 全 Workflow: kube-apiserver (kubectl と Argo の wait コンテナ)、tempo 4317 (トレース)
+# - backup--mcservers (mcserver--backup-workflow-sa): argocd-server 8080、PBS 192.168.19.201:8007
+#   (mariadb は allow--from-mariadb-clients--to-mariadb.yaml)
+# - backup--mariadb-all-databases (mariadb-workflow-sa): Garage 3900 (古いバックアップの削除)
+# - mariadb-backup (Backup が作る Job の Pod。Workflow の Pod ではない): Garage 3900
+# 注意: start/stop/restore--mcserver--* や seichiassist-downloader など、この 24 時間に
+# 動かなかった Workflow は、kube-apiserver と tempo 以外の通信を確認できていない。
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow--argo-workflows
+specs:
+- endpointSelector:
+    matchExpressions:
+    - key: workflows.argoproj.io/completed
+      operator: Exists
+  egress:
+  - toEntities:
+    - kube-apiserver
+    toPorts:
+    - ports:
+      - port: '6443'
+        protocol: TCP
+  - toEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: monitoring
+        app.kubernetes.io/name: tempo
+    toPorts:
+    - ports:
+      - port: '4317'
+        protocol: TCP
+- endpointSelector:
+    matchLabels:
+      io.cilium.k8s.policy.serviceaccount: mcserver--backup-workflow-sa
+  egress:
+  - toEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: argocd
+        app.kubernetes.io/name: argocd-server
+    toPorts:
+    - ports:
+      - port: '8080'
+        protocol: TCP
+  - toCIDR:
+    - 192.168.19.201/32
+    toPorts:
+    - ports:
+      - port: '8007'
+        protocol: TCP
+- endpointSelector:
+    matchExpressions:
+    - key: io.cilium.k8s.policy.serviceaccount
+      operator: In
+      values:
+      - mariadb-workflow-sa
+  egress:
+  - toServices: &id001
+    - k8sService:
+        serviceName: garage
+        namespace: garage
+    toPorts:
+    - ports:
+      - port: '3900'
+        protocol: TCP
+- endpointSelector:
+    matchLabels:
+      app: mariadb-backup
+  egress:
+  - toServices: *id001
+    toPorts:
+    - ports:
+      - port: '3900'
+        protocol: TCP

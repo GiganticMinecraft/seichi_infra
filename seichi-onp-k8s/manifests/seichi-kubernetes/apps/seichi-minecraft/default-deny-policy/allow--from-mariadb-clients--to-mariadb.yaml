@@ -1,0 +1,86 @@
+# #5672 の default-isolation の上で、実際に使われている通信だけを許可する。
+# 許可する通信は、2026-12-20 22:00〜12-21 22:00 (UTC) の 24 時間に Hubble が記録した
+# 通信 (この期間は明示 Deny の audit で全部の通信が AUDIT として残っていた) から作った。
+#
+# mariadb (3306) へ接続するワークロード:
+# - 全 mcserver (mcserver ラベルを持つ Pod)
+# - mariadb-metrics (exporter)
+# - game-data-server / conifers-ingestor / portal-backend / gachadata-server / debezium
+# - mariadb-backup: mariadb-operator の Backup が作る Job の Pod。Backup の podMetadata で
+#   app: mariadb-backup を付けている (mariadb/argo-workflows-backup-all-databases.yaml)
+# - backup--mcservers の Workflow (mcserver--backup-workflow-sa)
+# - mariadb-operator (namespace mariadb-operator)
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow--from-mariadb-clients--to-mariadb
+specs:
+- endpointSelector: &id002
+    matchLabels:
+      app.kubernetes.io/name: mariadb
+      app.kubernetes.io/instance: mariadb
+  ingress:
+  - fromEndpoints:
+    - &id001
+      matchExpressions:
+      - key: mcserver
+        operator: Exists
+    - &id003
+      matchLabels:
+        app.kubernetes.io/name: exporter
+        app.kubernetes.io/instance: mariadb-metrics
+    - matchExpressions:
+      - key: app
+        operator: In
+        values: &id004
+        - seichi-game-data-server
+        - seichi-timed-stats-conifers-ingestor
+        - seichi-portal-backend
+        - gachadata-server
+        - seichi-portal-debezium
+        - mariadb-backup
+    - &id005
+      matchLabels:
+        io.cilium.k8s.policy.serviceaccount: mcserver--backup-workflow-sa
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: mariadb-operator
+    toPorts:
+    - ports:
+      - port: '3306'
+        protocol: TCP
+- endpointSelector: *id001
+  egress:
+  - toEndpoints:
+    - *id002
+    toPorts:
+    - ports:
+      - port: '3306'
+        protocol: TCP
+- endpointSelector: *id003
+  egress:
+  - toEndpoints:
+    - *id002
+    toPorts:
+    - ports:
+      - port: '3306'
+        protocol: TCP
+- endpointSelector:
+    matchExpressions:
+    - key: app
+      operator: In
+      values: *id004
+  egress:
+  - toEndpoints:
+    - *id002
+    toPorts:
+    - ports:
+      - port: '3306'
+        protocol: TCP
+- endpointSelector: *id005
+  egress:
+  - toEndpoints:
+    - *id002
+    toPorts:
+    - ports:
+      - port: '3306'
+        protocol: TCP

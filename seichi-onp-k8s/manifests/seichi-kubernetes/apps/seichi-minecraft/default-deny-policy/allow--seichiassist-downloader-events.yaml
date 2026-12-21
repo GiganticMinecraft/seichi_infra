@@ -1,0 +1,42 @@
+# #5672 の default-isolation の上で、実際に使われている通信だけを許可する。
+# 許可する通信は、2026-12-20 22:00〜12-21 22:00 (UTC) の 24 時間に Hubble が記録した
+# 通信 (この期間は明示 Deny の audit で全部の通信が AUDIT として残っていた) から作った。
+#
+# Argo Events (seichiassist-downloader) の sensor / eventsource → eventbus (NATS 4222)。
+# sensor は Workflow を作るので kube-apiserver へも出る (24 時間の記録には出ていないが、
+# 発火時に必要になる)。
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow--seichiassist-downloader-events
+specs:
+- endpointSelector: &id002
+    matchLabels:
+      owner-name: seichiassist-downloader
+  egress:
+  - toEndpoints:
+    - &id001
+      matchLabels:
+        eventbus-name: seichiassist-downloader
+    toPorts:
+    - ports:
+      - port: '4222'
+        protocol: TCP
+- endpointSelector: *id001
+  ingress:
+  - fromEndpoints:
+    - *id002
+    toPorts:
+    - ports:
+      - port: '4222'
+        protocol: TCP
+- endpointSelector:
+    matchLabels:
+      sensor-name: seichiassist-downloader
+  egress:
+  - toEntities:
+    - kube-apiserver
+    toPorts:
+    - ports:
+      - port: '6443'
+        protocol: TCP

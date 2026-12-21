@@ -1,0 +1,19 @@
+# #5672 の default-isolation の上で、実際に使われている通信だけを許可する。
+# 許可する通信は、2026-12-20 22:00〜12-21 22:00 (UTC) の 24 時間に Hubble が記録した
+# 通信 (この期間は明示 Deny の audit で全部の通信が AUDIT として残っていた) から作った。
+#
+# monitoring の中の通信は全部許可する (Loki / Thanos / Alloy / Grafana / Alertmanager など
+# 部品が多く、組ごとに書くと 30 組を超えるため。監視系を 1 つの信頼範囲として扱う)。
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow--within-monitoring
+  namespace: monitoring
+spec:
+  endpointSelector: {}
+  ingress:
+  - fromEndpoints:
+    - {}
+  egress:
+  - toEndpoints:
+    - {}

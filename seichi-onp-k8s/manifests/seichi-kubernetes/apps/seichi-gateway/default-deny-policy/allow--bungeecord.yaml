@@ -1,0 +1,66 @@
+# #5672 の default-isolation の上で、実際に使われている通信だけを許可する。
+# 許可する通信は、2026-12-20 22:00〜12-21 22:00 (UTC) の 24 時間に Hubble が記録した
+# 通信 (この期間は明示 Deny の audit で全部の通信が AUDIT として残っていた) から作った。
+#
+# bungeecord の通信:
+# - ingress: プレイヤーの接続 (25577)。LoadBalancer 経由で、ノードで SNAT されて届くことが
+#   あるので world に加えてノードの identity も含める
+# - ingress: Prometheus のスクレイプ (9225 / 18321)
+# - egress: seichi-minecraft の mcserver 25565、RedisBungee / BungeeSemaphore の valkey 6379
+#   (受け側の ingress は seichi-minecraft/default-deny-policy/ にある)
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow--bungeecord
+spec:
+  endpointSelector:
+    matchLabels:
+      app: bungeecord
+  ingress:
+  - fromEntities:
+    - world
+    - host
+    - remote-node
+    - kube-apiserver
+    toPorts:
+    - ports:
+      - port: '25577'
+        protocol: TCP
+  - fromEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: monitoring
+        app.kubernetes.io/name: prometheus
+    toPorts:
+    - ports:
+      - port: '9225'
+        protocol: TCP
+      - port: '18321'
+        protocol: TCP
+  egress:
+  - toEndpoints:
+    - matchExpressions:
+      - key: k8s:io.kubernetes.pod.namespace
+        operator: In
+        values:
+        - seichi-minecraft
+      - key: mcserver
+        operator: Exists
+    toPorts:
+    - ports:
+      - port: '25565'
+        protocol: TCP
+  - toEndpoints:
+    - matchExpressions:
+      - key: k8s:io.kubernetes.pod.namespace
+        operator: In
+        values:
+        - seichi-minecraft
+      - key: app.kubernetes.io/instance
+        operator: In
+        values:
+        - seichi-redisbungee-valkey
+        - seichi-bungeesemaphore-valkey
+    toPorts:
+    - ports:
+      - port: '6379'
+        protocol: TCP

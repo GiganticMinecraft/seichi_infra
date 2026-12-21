@@ -1,0 +1,64 @@
+# #5672 の default-isolation の上で、実際に使われている通信だけを許可する。
+# 許可する通信は、2026-12-20 22:00〜12-21 22:00 (UTC) の 24 時間に Hubble が記録した
+# 通信 (この期間は明示 Deny の audit で全部の通信が AUDIT として残っていた) から作った。
+#
+# game-data まわりの通信 (いずれも 80):
+# - cache-proxy → publisher-server
+# - conifers-ingestor / publisher-server → game-data-server
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow--seichi-game-data
+specs:
+- endpointSelector:
+    matchLabels:
+      app: seichi-game-data-publisher-cache-proxy
+  egress:
+  - toEndpoints:
+    - matchLabels:
+        app: seichi-game-data-publisher-server
+    toPorts:
+    - ports:
+      - port: '80'
+        protocol: TCP
+- endpointSelector:
+    matchLabels:
+      app: seichi-game-data-publisher-server
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        app: seichi-game-data-publisher-cache-proxy
+    toPorts:
+    - ports:
+      - port: '80'
+        protocol: TCP
+- endpointSelector:
+    matchExpressions:
+    - key: app
+      operator: In
+      values:
+      - seichi-timed-stats-conifers-ingestor
+      - seichi-game-data-publisher-server
+  egress:
+  - toEndpoints:
+    - matchLabels:
+        app: seichi-game-data-server
+    toPorts:
+    - ports:
+      - port: '80'
+        protocol: TCP
+- endpointSelector:
+    matchLabels:
+      app: seichi-game-data-server
+  ingress:
+  - fromEndpoints:
+    - matchExpressions:
+      - key: app
+        operator: In
+        values:
+        - seichi-timed-stats-conifers-ingestor
+        - seichi-game-data-publisher-server
+    toPorts:
+    - ports:
+      - port: '80'
+        protocol: TCP
