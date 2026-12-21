@@ -1,0 +1,25 @@
+# #5672 の default-isolation の上で、実際に使われている通信だけを許可する。
+# 許可する通信は、2026-12-20 22:00〜12-21 22:00 (UTC) の 24 時間に Hubble が記録した
+# 通信 (この期間は明示 Deny の audit で全部の通信が AUDIT として残っていた) から作った。
+#
+# 投票サイトからの Votifier (8192) を votelistener で受ける。LoadBalancer 経由の接続は
+# ノードで SNAT されて届くことがあり、送り元が world ではなくノード (host / remote-node /
+# kube-apiserver) の identity になるので、それらも含める。
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow--from-world--to-votelistener
+spec:
+  endpointSelector:
+    matchLabels:
+      app: mcserver--votelistener
+  ingress:
+  - fromEntities:
+    - world
+    - host
+    - remote-node
+    - kube-apiserver
+    toPorts:
+    - ports:
+      - port: '8192'
+        protocol: TCP

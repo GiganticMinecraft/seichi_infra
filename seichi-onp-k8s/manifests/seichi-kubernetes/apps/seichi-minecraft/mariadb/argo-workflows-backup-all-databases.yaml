@@ -120,6 +120,11 @@ spec:
             name: ${BACKUP_NAME}
             namespace: ${NAMESPACE}
           spec:
+            # Backup が作る Job の Pod に付くラベル。CiliumNetworkPolicy で mariadb と
+            # Garage への通信を許可するのに使う (default-deny-policy/allow--*.yaml)
+            podMetadata:
+              labels:
+                app: mariadb-backup
             mariaDbRef:
               name: ${MARIA_DB_REF}
             databases:

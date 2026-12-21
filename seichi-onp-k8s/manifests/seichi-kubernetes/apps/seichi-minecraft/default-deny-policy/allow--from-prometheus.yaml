@@ -1,0 +1,31 @@
+# #5672 の default-isolation の上で、実際に使われている通信だけを許可する。
+# 許可する通信は、2026-12-20 22:00〜12-21 22:00 (UTC) の 24 時間に Hubble が記録した
+# 通信 (この期間は明示 Deny の audit で全部の通信が AUDIT として残っていた) から作った。
+#
+# monitoring の Prometheus からのスクレイプ。メトリクス用のポートだけを許可する:
+# 9225 (mc-metrics) / 18321 (jmx) / 15692 (rabbitmq) / 9113 (nginx exporter) / 9121 (valkey exporter) / 9104 (mysqld exporter)
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow--from-prometheus
+spec:
+  endpointSelector: {}
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: monitoring
+        app.kubernetes.io/name: prometheus
+    toPorts:
+    - ports:
+      - port: '9225'
+        protocol: TCP
+      - port: '18321'
+        protocol: TCP
+      - port: '15692'
+        protocol: TCP
+      - port: '9113'
+        protocol: TCP
+      - port: '9121'
+        protocol: TCP
+      - port: '9104'
+        protocol: TCP

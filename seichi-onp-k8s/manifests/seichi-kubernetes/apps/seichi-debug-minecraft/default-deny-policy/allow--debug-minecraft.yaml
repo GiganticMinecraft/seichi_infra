@@ -1,0 +1,121 @@
+# #5672 の default-isolation の上で、実際に使われている通信だけを許可する。
+# 許可する通信は、2026-12-20 22:00〜12-21 22:00 (UTC) の 24 時間に Hubble が記録した
+# 通信 (この期間は明示 Deny の audit で全部の通信が AUDIT として残っていた) から作った。
+#
+# seichi-debug-minecraft の通信:
+# - mcserver / mariadb-metrics → mariadb 3306 (mariadb-operator からも 3306)
+# - mcserver → Garage 3900、seichi-debug-gateway の valkey 6379
+# - mcserver ingress: seichi-debug-gateway の bungeecord から 25565
+# - Prometheus のスクレイプ: 9225 / 18321 / 9104
+# - Argo Workflows の Pod (upload-world-to-garage): kube-apiserver、tempo 4317、Garage 3900
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow--debug-minecraft
+specs:
+- endpointSelector: &id002
+    matchLabels:
+      app.kubernetes.io/name: mariadb
+      app.kubernetes.io/instance: mariadb
+  ingress:
+  - fromEndpoints:
+    - &id001
+      matchExpressions:
+      - key: mcserver
+        operator: Exists
+    - &id003
+      matchLabels:
+        app.kubernetes.io/name: exporter
+        app.kubernetes.io/instance: mariadb-metrics
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: mariadb-operator
+    toPorts:
+    - ports:
+      - port: '3306'
+        protocol: TCP
+- endpointSelector: *id001
+  egress:
+  - toEndpoints:
+    - *id002
+    toPorts:
+    - ports:
+      - port: '3306'
+        protocol: TCP
+  - toServices: &id004
+    - k8sService:
+        serviceName: garage
+        namespace: garage
+    toPorts:
+    - ports:
+      - port: '3900'
+        protocol: TCP
+  - toEndpoints:
+    - matchExpressions:
+      - key: k8s:io.kubernetes.pod.namespace
+        operator: In
+        values:
+        - seichi-debug-gateway
+      - key: app.kubernetes.io/instance
+        operator: In
+        values:
+        - seichi-debug-redisbungee-valkey
+        - seichi-debug-bungeesemaphore-valkey
+    toPorts:
+    - ports:
+      - port: '6379'
+        protocol: TCP
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: seichi-debug-gateway
+        app: bungeecord
+    toPorts:
+    - ports:
+      - port: '25565'
+        protocol: TCP
+- endpointSelector: *id003
+  egress:
+  - toEndpoints:
+    - *id002
+    toPorts:
+    - ports:
+      - port: '3306'
+        protocol: TCP
+- endpointSelector: {}
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: monitoring
+        app.kubernetes.io/name: prometheus
+    toPorts:
+    - ports:
+      - port: '9225'
+        protocol: TCP
+      - port: '18321'
+        protocol: TCP
+      - port: '9104'
+        protocol: TCP
+- endpointSelector:
+    matchExpressions:
+    - key: workflows.argoproj.io/completed
+      operator: Exists
+  egress:
+  - toEntities:
+    - kube-apiserver
+    toPorts:
+    - ports:
+      - port: '6443'
+        protocol: TCP
+  - toEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: monitoring
+        app.kubernetes.io/name: tempo
+    toPorts:
+    - ports:
+      - port: '4317'
+        protocol: TCP
+  - toServices: *id004
+    toPorts:
+    - ports:
+      - port: '3900'
+        protocol: TCP

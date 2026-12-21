@@ -1,0 +1,86 @@
+# #5672 の default-isolation の上で、実際に使われている通信だけを許可する。
+# 許可する通信は、2026-12-20 22:00〜12-21 22:00 (UTC) の 24 時間に Hubble が記録した
+# 通信 (この期間は明示 Deny の audit で全部の通信が AUDIT として残っていた) から作った。
+#
+# monitoring が外から受ける通信:
+# - テレメトリの受け口 (alloy-receiver 4317 / 4318 / 12347、pyroscope 4040、tempo 4317):
+#   クラスタ内のどこからでも受ける。送り元が多く (アプリ、Workflow、garage、argo、
+#   kube-apiserver やノードのトレースなど)、受け口として作られているため
+# - Grafana 3000: cloudflared-tunnel-exits (Cloudflare Tunnel) から
+# - Prometheus 9090: opencost と kured から
+# - prometheus-operator の admission webhook 10250: kube-apiserver から
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow--monitoring-ingress
+  namespace: monitoring
+specs:
+- endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: alloy-receiver
+  ingress:
+  - fromEntities:
+    - cluster
+    toPorts:
+    - ports:
+      - port: '4317'
+        protocol: TCP
+      - port: '4318'
+        protocol: TCP
+      - port: '12347'
+        protocol: TCP
+- endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: pyroscope
+  ingress:
+  - fromEntities:
+    - cluster
+    toPorts:
+    - ports:
+      - port: '4040'
+        protocol: TCP
+- endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: tempo
+  ingress:
+  - fromEntities:
+    - cluster
+    toPorts:
+    - ports:
+      - port: '4317'
+        protocol: TCP
+- endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: grafana
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: cloudflared-tunnel-exits
+    toPorts:
+    - ports:
+      - port: '3000'
+        protocol: TCP
+- endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: prometheus
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: opencost
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: kube-system
+        app.kubernetes.io/name: kured
+    toPorts:
+    - ports:
+      - port: '9090'
+        protocol: TCP
+- endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: kube-prometheus-stack-prometheus-operator
+  ingress:
+  - fromEntities:
+    - kube-apiserver
+    toPorts:
+    - ports:
+      - port: '10250'
+        protocol: TCP

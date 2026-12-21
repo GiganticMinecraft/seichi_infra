@@ -1,0 +1,65 @@
+# #5672 の default-isolation の上で、実際に使われている通信だけを許可する。
+# 許可する通信は、2026-12-20 22:00〜12-21 22:00 (UTC) の 24 時間に Hubble が記録した
+# 通信 (この期間は明示 Deny の audit で全部の通信が AUDIT として残っていた) から作った。
+#
+# monitoring からクラスタ外・他の namespace への通信:
+# - 全体: kube-apiserver 6443、Garage 3900 / 3903 (Loki / Thanos / Pyroscope のオブジェクトストレージ)
+# - Prometheus: クラスタ内の全部 (他の namespace の Pod とノードのスクレイプ。宛先とポートが
+#   多岐にわたるので cluster entity でまとめて許可する)
+# - truenas-exporter: TrueNAS 192.168.16.234:443
+# - snmp-exporter: 192.168.1.1 / 192.168.16.230 / 192.168.16.240 / 192.168.19.253 の UDP 161
+# インターネット向け (grafana.com、Grafana の利用統計、Alertmanager の Discord 通知) はここに
+# 含めない。ドメインの許可リスト (toFQDNs) で別に扱う。
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow--monitoring-egress
+  namespace: monitoring
+specs:
+- endpointSelector: {}
+  egress:
+  - toEntities:
+    - kube-apiserver
+    toPorts:
+    - ports:
+      - port: '6443'
+        protocol: TCP
+  - toServices:
+    - k8sService:
+        serviceName: garage
+        namespace: garage
+    toPorts:
+    - ports:
+      - port: '3900'
+        protocol: TCP
+      - port: '3903'
+        protocol: TCP
+- endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: prometheus
+  egress:
+  - toEntities:
+    - cluster
+- endpointSelector:
+    matchLabels:
+      app: truenas-exporter
+  egress:
+  - toCIDR:
+    - 192.168.16.234/32
+    toPorts:
+    - ports:
+      - port: '443'
+        protocol: TCP
+- endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: prometheus-snmp-exporter
+  egress:
+  - toCIDR:
+    - 192.168.1.1/32
+    - 192.168.16.230/32
+    - 192.168.16.240/32
+    - 192.168.19.253/32
+    toPorts:
+    - ports:
+      - port: '161'
+        protocol: UDP

@@ -1,0 +1,39 @@
+# #5672 の default-isolation の上で、実際に使われている通信だけを許可する。
+# 許可する通信は、2026-12-20 22:00〜12-21 22:00 (UTC) の 24 時間に Hubble が記録した
+# 通信 (この期間は明示 Deny の audit で全部の通信が AUDIT として残っていた) から作った。
+#
+# RedisBungee / BungeeSemaphore の valkey (6379) へ、mcserver と seichi-gateway の bungeecord から。
+# bungeecord 側の egress は seichi-gateway/default-deny-policy/ にある。
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow--from-mcservers-and-bungeecord--to-bungee-valkeys
+specs:
+- endpointSelector: &id002
+    matchExpressions:
+    - key: app.kubernetes.io/instance
+      operator: In
+      values:
+      - seichi-redisbungee-valkey
+      - seichi-bungeesemaphore-valkey
+  ingress:
+  - fromEndpoints:
+    - &id001
+      matchExpressions:
+      - key: mcserver
+        operator: Exists
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: seichi-gateway
+        app: bungeecord
+    toPorts:
+    - ports:
+      - port: '6379'
+        protocol: TCP
+- endpointSelector: *id001
+  egress:
+  - toEndpoints:
+    - *id002
+    toPorts:
+    - ports:
+      - port: '6379'
+        protocol: TCP

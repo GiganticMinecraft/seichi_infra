@@ -7,3 +7,7 @@ apiVersion: v1
 kind: Namespace
 metadata:
   name: seichi-debug-minecraft-on-seichiassist-pr-{{ .Values.SeichiAssistPullRequestNumber }}
+  labels:
+    # CiliumNetworkPolicy で PR 環境の namespace をまとめて選ぶためのラベル
+    # (apps/seichi-debug-gateway/default-deny-policy/allow--bungeecord.yaml)
+    seichi.click/debug-env: seichiassist-pr
