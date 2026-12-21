@@ -38,16 +38,14 @@ specs:
       app: seichi-portal-backend
   egress:
   - toEndpoints:
-    - &id001
-      matchLabels:
+    - matchLabels:
         app.kubernetes.io/instance: seichi-portal-meilisearch
     toPorts:
     - ports:
       - port: '7700'
         protocol: TCP
   - toEndpoints:
-    - &id002
-      matchLabels:
+    - matchLabels:
         app.kubernetes.io/instance: seichi-portal-valkey
     toPorts:
     - ports:
@@ -60,7 +58,9 @@ specs:
     - ports:
       - port: '5672'
         protocol: TCP
-- endpointSelector: *id001
+- endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: seichi-portal-meilisearch
   ingress:
   - fromEndpoints:
     - matchLabels:
@@ -69,7 +69,9 @@ specs:
     - ports:
       - port: '7700'
         protocol: TCP
-- endpointSelector: *id002
+- endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: seichi-portal-valkey
   ingress:
   - fromEndpoints:
     - matchLabels:

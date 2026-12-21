@@ -17,8 +17,7 @@ specs:
       operator: Exists
   ingress:
   - fromEndpoints:
-    - &id001
-      matchLabels:
+    - matchLabels:
         k8s:io.kubernetes.pod.namespace: cloudflared-tunnel-exits
     toPorts:
     - ports:
@@ -29,7 +28,8 @@ specs:
       app: seichi-portal-frontend
   ingress:
   - fromEndpoints:
-    - *id001
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: cloudflared-tunnel-exits
     toPorts:
     - ports:
       - port: '3000'
@@ -43,7 +43,8 @@ specs:
       - gachadata-server
   ingress:
   - fromEndpoints:
-    - *id001
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: cloudflared-tunnel-exits
     toPorts:
     - ports:
       - port: '80'

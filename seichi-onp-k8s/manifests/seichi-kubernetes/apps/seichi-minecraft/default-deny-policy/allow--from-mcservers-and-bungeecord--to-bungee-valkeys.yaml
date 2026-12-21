@@ -9,7 +9,7 @@ kind: CiliumNetworkPolicy
 metadata:
   name: allow--from-mcservers-and-bungeecord--to-bungee-valkeys
 specs:
-- endpointSelector: &id002
+- endpointSelector:
     matchExpressions:
     - key: app.kubernetes.io/instance
       operator: In
@@ -18,8 +18,7 @@ specs:
       - seichi-bungeesemaphore-valkey
   ingress:
   - fromEndpoints:
-    - &id001
-      matchExpressions:
+    - matchExpressions:
       - key: mcserver
         operator: Exists
     - matchLabels:
@@ -29,10 +28,18 @@ specs:
     - ports:
       - port: '6379'
         protocol: TCP
-- endpointSelector: *id001
+- endpointSelector:
+    matchExpressions:
+    - key: mcserver
+      operator: Exists
   egress:
   - toEndpoints:
-    - *id002
+    - matchExpressions:
+      - key: app.kubernetes.io/instance
+        operator: In
+        values:
+        - seichi-redisbungee-valkey
+        - seichi-bungeesemaphore-valkey
     toPorts:
     - ports:
       - port: '6379'

@@ -10,22 +10,24 @@ kind: CiliumNetworkPolicy
 metadata:
   name: allow--seichiassist-downloader-events
 specs:
-- endpointSelector: &id002
+- endpointSelector:
     matchLabels:
       owner-name: seichiassist-downloader
   egress:
   - toEndpoints:
-    - &id001
-      matchLabels:
+    - matchLabels:
         eventbus-name: seichiassist-downloader
     toPorts:
     - ports:
       - port: '4222'
         protocol: TCP
-- endpointSelector: *id001
+- endpointSelector:
+    matchLabels:
+      eventbus-name: seichiassist-downloader
   ingress:
   - fromEndpoints:
-    - *id002
+    - matchLabels:
+        owner-name: seichiassist-downloader
     toPorts:
     - ports:
       - port: '4222'
