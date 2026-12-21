@@ -1,0 +1,34 @@
+# egress をドメイン単位で制御する準備として、どのワークロードがどのドメインを引いているかを
+# Hubble で見えるようにする (DNS visibility)。まず PR 環境で DNS プロキシ経由にしても
+# 問題がないかを確かめ、問題なければ他の namespace に広げる。
+#
+# - DNS (kube-dns 53) を Cilium の DNS プロキシに通す。matchPattern "*" なので問い合わせは
+#   すべて通し、内容を Hubble のフローと hubble_dns_* メトリクスに記録するだけ。
+# - enableDefaultDeny を false にしているので、このポリシーを入れても Pod は既定拒否に
+#   ならない (DNS 以外の通信はこれまでどおり)。Cilium の Rule.EnableDefaultDeny のコメント:
+#   "This is useful for creating broad-based network policies that will not cause
+#   endpoints to enter default-deny mode."
+# - 明示 Deny (egressDeny) を持つ namespace では、Deny が DNS プロキシへの転送より
+#   優先されて DNS が見えない (seichi-minecraft の portal-backend で確認済み)。
+#   そのため明示 Deny のない PR 環境から試す。明示 Deny 側は #5672 で置き換える。
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: dns-visibility
+spec:
+  endpointSelector: {}
+  enableDefaultDeny:
+    ingress: false
+    egress: false
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
