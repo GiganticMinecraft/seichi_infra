@@ -11,7 +11,7 @@ resources:
 images:
   - name: controller
     newName: ghcr.io/giganticminecraft/seichi-gateway-operator
-    newTag: latest@sha256:5adcc46c290d66c4d208f7bc5737cb82838231b0656805529282ab4aa55e58d5
+    newTag: latest@sha256:233d03c4dcef10e3e37d3d05b176b6eacd7c51c4e84a55b5c8bff425f3d7b75b
 
 patches:
   # 上流の ServiceMonitor を kube-prometheus-stack の Prometheus (serviceMonitorSelector: release=prometheus) に拾わせる。
