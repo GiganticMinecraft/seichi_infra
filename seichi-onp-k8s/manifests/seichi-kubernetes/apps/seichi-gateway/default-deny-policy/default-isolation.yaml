@@ -1,0 +1,38 @@
+# この namespace の Pod を、ingress・egress とも「許可したものだけ通す」状態 (default isolation) にする。
+#
+# 以前は ingressDeny / egressDeny (明示 Deny) で全部を拒否していたが、Cilium では明示 Deny が
+# allow より常に優先されるので、同じ namespace の allow--* ポリシーが一切効かず、
+# policyAuditMode を外すと全通信が止まる状態だった。また、Deny が DNS プロキシへの転送より
+# 優先されるので、toFQDNs も DNS の可視化も働かなかった (#5672)。
+#
+# - enableDefaultDeny で両方向を既定拒否にする。Deny ルールは使わないので、個別の allow が効く。
+# - ingress の空ルール (- {}) は「何も許可しない」。既定拒否にするためだけに置いている。
+# - egress は kube-dns への DNS だけを許可し、DNS プロキシを通す (matchPattern "*")。
+#   名前解決はどの Pod も必要なうえ、Hubble にドメインが記録され、toFQDNs も使えるようになる。
+#   allow--* 側にある、特定のドメインだけを許可する DNS ルールは、これとの和になる。
+# - policyAuditMode が有効な間は実際のドロップは発生せず、許可されていない通信は
+#   AUDIT として Hubble に記録される。AUDIT が 0 になったことを確認してから
+#   policyAuditMode を無効化すること。
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: default-isolation
+spec:
+  endpointSelector: {}
+  enableDefaultDeny:
+    ingress: true
+    egress: true
+  ingress:
+    - {}
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
