@@ -17,6 +17,9 @@ spec:
     helm:
       values: |
         loki:
+          # 外向きの通信を toFQDNs で絞っているので、Grafana への利用統計の送信 (stats.grafana.org) を止める。
+          analytics:
+            reporting_enabled: false
           auth_enabled: false
           commonConfig:
             replication_factor: 1

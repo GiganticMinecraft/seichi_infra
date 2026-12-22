@@ -261,6 +261,11 @@ spec:
             # /downloaded-plugins: Garage からダウンロードしたプラグインを配置
             # /plugins: common イメージや各サーバ個別のイメージの中にそれぞれ含まれる設定ファイルを配置
             # Note: Docker の COPY 命令は、同名ディレクトリが存在する場合は、再帰的に中身がマージされ、同名ファイルは上書きされる
+            # DiscordSRV の更新確認 (raw.githubusercontent.com / api.github.com) を止める。
+            # DiscordSRV は環境変数 NoUpdateChecks が設定されていれば、値に関係なく更新確認をしない。
+            - name: NoUpdateChecks
+              value: "true"
+
             - name: COPY_PLUGINS_SRC
               value: |-
                 /downloaded-plugins
@@ -317,6 +322,17 @@ spec:
             failureThreshold: 18
 
           volumeMounts:
+            # プラグインの利用統計 (bStats / MCStats) を止める設定ファイル (../plugin-telemetry-opt-out/)。
+            # /plugins ディレクトリそのものではなく、subPath でファイル単位にマウントする。
+            - name: plugin-telemetry-opt-out
+              mountPath: /plugins/bStats/config.yml
+              subPath: bStats-config.yml
+              readOnly: true
+            - name: plugin-telemetry-opt-out
+              mountPath: /plugins/PluginMetrics/config.yml
+              subPath: PluginMetrics-config.yml
+              readOnly: true
+
             # メンテナンスモードの状態確認用ConfigMap
             - name: maintenance-mode
               mountPath: /maintenance-mode
@@ -386,6 +402,12 @@ spec:
               mountPath: /data
 
       volumes:
+        # プラグインの利用統計を止める設定ファイル。ConfigMap が無くても起動できるよう optional にする。
+        - name: plugin-telemetry-opt-out
+          configMap:
+            name: plugin-telemetry-opt-out
+            optional: true
+
         # メンテナンスモードの状態を保持するConfigMap
         - name: maintenance-mode
           configMap:

@@ -90,6 +90,9 @@ spec:
             profiles.grafana.com/goroutine.scrape: "false"
 
           extraArgs:
+            # 外向きの通信を toFQDNs で絞っているので、Grafana への利用統計の送信 (stats.grafana.org) を止める。
+            usage-stats.enabled: "false"
+
             # structuredConfig 内の ${VAR} を環境変数で展開させる
             config.expand-env: "true"
 
