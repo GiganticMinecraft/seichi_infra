@@ -21,9 +21,9 @@
 
 ### VM 環境
 
-VM環境は `Proxmox Virtual Environment 9.x` を利用しています（2026-07時点では 9.2.4）。
+VM環境は `Proxmox Virtual Environment 9.x` を利用しています（2026-12時点では 9.3.1）。
 
- - ベアメタル9ノード
+ - ベアメタル8ノード
 
  - クラスタ構成済みであること
 
@@ -34,7 +34,7 @@ VM環境は `Proxmox Virtual Environment 9.x` を利用しています（2026-07
      参考: [Role of SSH in Proxmox VE Clusters - proxmox wiki](https://pve.proxmox.com/wiki/Cluster_Manager#_role_of_ssh_in_proxmox_ve_clusters)
 
 KubernetesノードのVMは cloudinit イメージで作成されています。
-この cloudinit イメージのベースには `Ubuntu 24.04 LTS` を利用しています。
+この cloudinit イメージのベースには `Ubuntu 26.04 LTS` を利用しています。
 
 ### ストレージ
 
@@ -69,7 +69,7 @@ Kubernetes ワーカーの OS・データディスクは原則ノードローカ
 クラスタは (3 control plane nodes + 3 worker nodes) の構成で[作成されています](https://github.com/GiganticMinecraft/seichi_infra/blob/91999d509e52905eaff16fc8928fbe5316f1eaeb/seichi-onp-k8s/cluster-boot-up/scripts/proxmox-host-terminal/deploy-vm.sh#L15-L20)。
 
 クラスタの作成は以下のツール群で行っています。
-  - kubeadm, kubectl, kubelet（クラスタは 2026-07 現在 v1.36.2）
+  - kubeadm, kubectl, kubelet（2026-12 現在、kubelet は v1.37.4、control plane は v1.37.1）
 
 CNI には Cilium を利用しています。
 
@@ -392,7 +392,7 @@ CPノードへのログインに利用できる鍵ペアは、クラスタを作
  1. **proxmoxをホストしている物理マシンのターミナル上で**次のコマンドを実行し、クラスタを構成するVMを停止します。
 
     VM の配置はマイグレーションで変わりうるため、実行前に Proxmox の GUI または `pvesh get /cluster/resources --type vm` で現在の配置を必ず確認してください。
-    以下は 2026-07 時点の配置（cp-1: prox03、cp-2: prox06、cp-3: prox01、wk-1/2/3: prox09/10/11）での例です。
+    以下は 2026-12 時点の配置（cp-1: prox03、cp-2: prox06、cp-3: prox01、wk-1/2/3: prox09/10/11）での例です。
 
     ```sh
     # unchama-sv-prox03上に存在するクラスタを構成するVMを停止する

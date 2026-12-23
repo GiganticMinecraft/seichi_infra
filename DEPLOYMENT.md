@@ -12,7 +12,7 @@
 
 ## 整地鯖で提供するインフラ種別
 
-整地鯖の本番環境は9台のベアメタルマシンで稼働しており、それぞれの上に [Proxmox](https://www.proxmox.com/en/) が搭載されています。
+整地鯖の本番環境は8台のベアメタルマシンで稼働しており、それぞれの上に [Proxmox](https://www.proxmox.com/en/) が搭載されています。
 
 ハードウェアの構成については詳しくは説明しませんが、合計するとおよそ **208 core vCPUs**、**約960GB memory** のリソースがあります。ネットワークストレージは TrueNAS 3 台と Synology NAS 2 台が iSCSI / NFS で合計 20TiB 超のボリュームを提供しており、VM のディスクおよび Kubernetes の永続ストレージ(CSI 経由)として利用できます。バックアップは専用の Proxmox Backup Server(PBS)に集約されています。
 
