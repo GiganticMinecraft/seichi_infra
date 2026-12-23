@@ -25,7 +25,7 @@ spec:
     spec:
       initContainers:
         - name: mod-downloader
-          image: ghcr.io/giganticminecraft/mod-downloader:1.0.0@sha256:1345f131ac32a36a6762cdf0e054713747dcc7957b5cca0589948c0da7718b97
+          image: ghcr.io/giganticminecraft/mod-downloader:1.0.0@sha256:e4b0129943af49cd7e3a8cf1eadb195891ea8cfda9bb66012406d6788909768f
           env:
             - name: S3_ENDPOINT
               value: garage.garage.svc.cluster.local:3900
