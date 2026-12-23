@@ -1,0 +1,38 @@
+# インターネット向けの通信のうち、許可するもの (toFQDNs)。
+# default-isolation の DNS ルール (matchPattern "*") で名前解決が Cilium の DNS プロキシを通るので、
+# ここに書いたドメインを引いて返ってきた IP だけに出られる。
+# 許可するドメインは、2026-12-22 に Hubble の DNS の記録とフローの宛先名で確認したもの。
+# 利用統計 (bStats / MCStats / CoreProtect の統計 / stats.grafana.org) とプラグインの更新確認
+# (GitHub / update.coreprotect.net / spraxdev.github.io) は許可しない。送信元の設定で止める方針。
+#
+# - mcserver 全台: Mojang の認証 (443)、スキン (80)、Discord 連携 (443)。本番の mcserver と同じ
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow--to-internet
+specs:
+- endpointSelector:
+    matchExpressions:
+    - key: mcserver
+      operator: Exists
+  egress:
+  - toFQDNs:
+    - matchName: sessionserver.mojang.com
+    - matchName: api.mojang.com
+    toPorts:
+    - ports:
+      - port: '443'
+        protocol: TCP
+  - toFQDNs:
+    - matchName: textures.minecraft.net
+    toPorts:
+    - ports:
+      - port: '80'
+        protocol: TCP
+  - toFQDNs:
+    - matchName: discord.com
+    - matchName: gateway.discord.gg
+    toPorts:
+    - ports:
+      - port: '443'
+        protocol: TCP

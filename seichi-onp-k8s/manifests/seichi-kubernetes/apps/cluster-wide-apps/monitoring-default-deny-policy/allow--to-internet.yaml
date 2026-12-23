@@ -1,0 +1,39 @@
+# インターネット向けの通信のうち、許可するもの (toFQDNs)。
+# default-isolation の DNS ルール (matchPattern "*") で名前解決が Cilium の DNS プロキシを通るので、
+# ここに書いたドメインを引いて返ってきた IP だけに出られる。
+# 許可するドメインは、2026-12-22 に Hubble の DNS の記録とフローの宛先名で確認したもの。
+# 利用統計 (bStats / MCStats / CoreProtect の統計 / stats.grafana.org) とプラグインの更新確認
+# (GitHub / update.coreprotect.net / spraxdev.github.io) は許可しない。送信元の設定で止める方針。
+#
+# - grafana: grafana.com 443 (プラグインの取得)、github.com / api.github.com 443 (GitHub OAuth でのログイン。
+#   auth.github の token_url / api_url。止めると人がログインできなくなる)
+# - alertmanager: Discord 443 (アラートの通知)
+# Grafana 製品の利用統計 (stats.grafana.org) は許可しない。各コンポーネントの設定で止める方針。
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow--to-internet
+  namespace: monitoring
+specs:
+- endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: grafana
+  egress:
+  - toFQDNs:
+    - matchName: grafana.com
+    - matchName: github.com
+    - matchName: api.github.com
+    toPorts:
+    - ports:
+      - port: '443'
+        protocol: TCP
+- endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: alertmanager
+  egress:
+  - toFQDNs:
+    - matchName: discord.com
+    toPorts:
+    - ports:
+      - port: '443'
+        protocol: TCP

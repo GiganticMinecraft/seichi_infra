@@ -1,0 +1,41 @@
+# インターネット向けの通信のうち、許可するもの (toFQDNs)。
+# default-isolation の DNS ルール (matchPattern "*") で名前解決が Cilium の DNS プロキシを通るので、
+# ここに書いたドメインを引いて返ってきた IP だけに出られる。
+# 許可するドメインは、2026-12-22 に Hubble の DNS の記録とフローの宛先名で確認したもの。
+# 利用統計 (bStats / MCStats / CoreProtect の統計 / stats.grafana.org) とプラグインの更新確認
+# (GitHub / update.coreprotect.net / spraxdev.github.io) は許可しない。送信元の設定で止める方針。
+#
+# - bungeecord: プレイヤーの認証 (sessionserver.mojang.com 443)
+# - bungeecord の起動時のダウンロード (Pod に永続ボリュームが無く、起動のたびに取り直す。止めると起動しない):
+#   - BungeeCord 本体 (itzg/mc-proxy): ci.md-5.net、hub.spigotmc.org
+#   - PLUGINS の jar (GitHub Releases): github.com、release-assets.githubusercontent.com
+#   - サーバーアイコン (init コンテナ): raw.githubusercontent.com
+#   - jmx-exporter (init コンテナ): repo1.maven.org
+#   2026-12-22 05:08 / 05:21 JST の Pod の起動時のフローで確認した。外から接続を受ける Pod が GitHub に
+#   出られる状態なので、いずれ jar とアイコンをイメージか Garage に移して、この許可を外したい。
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow--to-internet
+specs:
+- endpointSelector:
+    matchLabels:
+      app: bungeecord
+  egress:
+  - toFQDNs:
+    - matchName: sessionserver.mojang.com
+    toPorts:
+    - ports:
+      - port: '443'
+        protocol: TCP
+  - toFQDNs:
+    - matchName: ci.md-5.net
+    - matchName: hub.spigotmc.org
+    - matchName: github.com
+    - matchName: release-assets.githubusercontent.com
+    - matchName: raw.githubusercontent.com
+    - matchName: repo1.maven.org
+    toPorts:
+    - ports:
+      - port: '443'
+        protocol: TCP

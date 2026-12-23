@@ -15,7 +15,7 @@ kind: CiliumNetworkPolicy
 metadata:
   name: allow--bungeecord
 specs:
-- endpointSelector: &id002
+- endpointSelector:
     matchLabels:
       app: bungeecord
   ingress:
@@ -29,8 +29,7 @@ specs:
       - port: '25577'
         protocol: TCP
   - fromEndpoints:
-    - &id004
-      matchLabels:
+    - matchLabels:
         k8s:io.kubernetes.pod.namespace: monitoring
         app.kubernetes.io/name: prometheus
     toPorts:
@@ -41,8 +40,7 @@ specs:
         protocol: TCP
   egress:
   - toEndpoints:
-    - &id001
-      matchExpressions:
+    - matchExpressions:
       - key: app.kubernetes.io/instance
         operator: In
         values:
@@ -53,8 +51,7 @@ specs:
       - port: '6379'
         protocol: TCP
   - toEndpoints:
-    - &id003
-      matchExpressions:
+    - matchExpressions:
       - key: k8s:io.kubernetes.pod.namespace
         operator: In
         values:
@@ -65,11 +62,24 @@ specs:
     - ports:
       - port: '25565'
         protocol: TCP
-- endpointSelector: *id001
+- endpointSelector:
+    matchExpressions:
+    - key: app.kubernetes.io/instance
+      operator: In
+      values:
+      - seichi-debug-redisbungee-valkey
+      - seichi-debug-bungeesemaphore-valkey
   ingress:
   - fromEndpoints:
-    - *id002
-    - *id003
+    - matchLabels:
+        app: bungeecord
+    - matchExpressions:
+      - key: k8s:io.kubernetes.pod.namespace
+        operator: In
+        values:
+        - seichi-debug-minecraft
+      - key: mcserver
+        operator: Exists
     - matchExpressions:
       - key: k8s:io.cilium.k8s.namespace.labels.seichi.click/debug-env
         operator: In
@@ -82,7 +92,9 @@ specs:
       - port: '6379'
         protocol: TCP
   - fromEndpoints:
-    - *id004
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: monitoring
+        app.kubernetes.io/name: prometheus
     toPorts:
     - ports:
       - port: '9121'

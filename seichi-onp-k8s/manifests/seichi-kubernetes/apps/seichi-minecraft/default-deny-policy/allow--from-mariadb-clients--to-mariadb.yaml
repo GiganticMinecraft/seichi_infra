@@ -15,32 +15,29 @@ kind: CiliumNetworkPolicy
 metadata:
   name: allow--from-mariadb-clients--to-mariadb
 specs:
-- endpointSelector: &id002
+- endpointSelector:
     matchLabels:
       app.kubernetes.io/name: mariadb
       app.kubernetes.io/instance: mariadb
   ingress:
   - fromEndpoints:
-    - &id001
-      matchExpressions:
+    - matchExpressions:
       - key: mcserver
         operator: Exists
-    - &id003
-      matchLabels:
+    - matchLabels:
         app.kubernetes.io/name: exporter
         app.kubernetes.io/instance: mariadb-metrics
     - matchExpressions:
       - key: app
         operator: In
-        values: &id004
+        values:
         - seichi-game-data-server
         - seichi-timed-stats-conifers-ingestor
         - seichi-portal-backend
         - gachadata-server
         - seichi-portal-debezium
         - mariadb-backup
-    - &id005
-      matchLabels:
+    - matchLabels:
         io.cilium.k8s.policy.serviceaccount: mcserver--backup-workflow-sa
     - matchLabels:
         k8s:io.kubernetes.pod.namespace: mariadb-operator
@@ -48,18 +45,28 @@ specs:
     - ports:
       - port: '3306'
         protocol: TCP
-- endpointSelector: *id001
+- endpointSelector:
+    matchExpressions:
+    - key: mcserver
+      operator: Exists
   egress:
   - toEndpoints:
-    - *id002
+    - matchLabels:
+        app.kubernetes.io/name: mariadb
+        app.kubernetes.io/instance: mariadb
     toPorts:
     - ports:
       - port: '3306'
         protocol: TCP
-- endpointSelector: *id003
+- endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: exporter
+      app.kubernetes.io/instance: mariadb-metrics
   egress:
   - toEndpoints:
-    - *id002
+    - matchLabels:
+        app.kubernetes.io/name: mariadb
+        app.kubernetes.io/instance: mariadb
     toPorts:
     - ports:
       - port: '3306'
@@ -68,18 +75,30 @@ specs:
     matchExpressions:
     - key: app
       operator: In
-      values: *id004
+      values:
+      - seichi-game-data-server
+      - seichi-timed-stats-conifers-ingestor
+      - seichi-portal-backend
+      - gachadata-server
+      - seichi-portal-debezium
+      - mariadb-backup
   egress:
   - toEndpoints:
-    - *id002
+    - matchLabels:
+        app.kubernetes.io/name: mariadb
+        app.kubernetes.io/instance: mariadb
     toPorts:
     - ports:
       - port: '3306'
         protocol: TCP
-- endpointSelector: *id005
+- endpointSelector:
+    matchLabels:
+      io.cilium.k8s.policy.serviceaccount: mcserver--backup-workflow-sa
   egress:
   - toEndpoints:
-    - *id002
+    - matchLabels:
+        app.kubernetes.io/name: mariadb
+        app.kubernetes.io/instance: mariadb
     toPorts:
     - ports:
       - port: '3306'

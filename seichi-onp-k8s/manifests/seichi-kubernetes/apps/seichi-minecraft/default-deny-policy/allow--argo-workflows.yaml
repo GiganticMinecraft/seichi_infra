@@ -59,7 +59,7 @@ specs:
       values:
       - mariadb-workflow-sa
   egress:
-  - toServices: &id001
+  - toServices:
     - k8sService:
         serviceName: garage
         namespace: garage
@@ -71,7 +71,10 @@ specs:
     matchLabels:
       app: mariadb-backup
   egress:
-  - toServices: *id001
+  - toServices:
+    - k8sService:
+        serviceName: garage
+        namespace: garage
     toPorts:
     - ports:
       - port: '3900'

@@ -8,20 +8,24 @@ kind: CiliumNetworkPolicy
 metadata:
   name: allow--between-mcservers
 spec:
-  endpointSelector: &id001
+  endpointSelector:
     matchExpressions:
     - key: mcserver
       operator: Exists
   ingress:
   - fromEndpoints:
-    - *id001
+    - matchExpressions:
+      - key: mcserver
+        operator: Exists
     toPorts:
     - ports:
       - port: '25565'
         protocol: TCP
   egress:
   - toEndpoints:
-    - *id001
+    - matchExpressions:
+      - key: mcserver
+        operator: Exists
     toPorts:
     - ports:
       - port: '25565'
