@@ -11,12 +11,13 @@ tracing:
   endpoint: 127.0.0.1:4317
   samplingRatePerMillion: 10000
 ---
-apiVersion: kubeadm.k8s.io/v1beta3
+apiVersion: kubeadm.k8s.io/v1beta4
 kind: JoinConfiguration
 nodeRegistration:
   criSocket: "unix:///var/run/containerd/containerd.sock"
   kubeletExtraArgs:
-    node-ip: "{{ host_addr_cls }}"
+    - name: node-ip
+      value: "{{ host_addr_cls }}"
 discovery:
   bootstrapToken:
     apiServerEndpoint: "{{ kube_api_server_vip }}:8443"

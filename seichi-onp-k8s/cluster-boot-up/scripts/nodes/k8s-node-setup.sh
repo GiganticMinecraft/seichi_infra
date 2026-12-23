@@ -210,9 +210,9 @@ EOF
 sysctl --system
 
 # Install kubeadm
-curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.32/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
-echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.32/deb/ /' | sudo tee /etc/apt/sources.list.d/kubernetes.list
-apt-get install -y kubeadm=1.32.1-1.1 kubectl=1.32.1-1.1 kubelet=1.32.1-1.1
+curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.37/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.37/deb/ /' | sudo tee /etc/apt/sources.list.d/kubernetes.list
+apt-get install -y kubeadm=1.37.4-1.1 kubectl=1.37.4-1.1 kubelet=1.37.4-1.1
 apt-mark hold kubelet kubectl
 
 # Disable swap
@@ -248,8 +248,8 @@ rm -f "${APISERVER_TRACING_CONF}"
 
 # Install HAProxy
 apt-get install -y --no-install-recommends software-properties-common
-add-apt-repository ppa:vbernat/haproxy-3.1 -y
-sudo apt-get install -y haproxy=3.1.\*
+add-apt-repository ppa:vbernat/haproxy-3.4 -y
+sudo apt-get install -y haproxy=3.4.\*
 
 cat > /etc/haproxy/haproxy.cfg <<EOF
 global
@@ -416,30 +416,27 @@ KUBEADM_LOCAL_ENDPOINT=$(ip -4 addr show ens20 | grep -oP '(?<=inet\s)\d+(\.\d+)
 
 # Set init configuration for the first control plane
 cat > "$HOME"/init_kubeadm.yaml <<EOF
-apiVersion: kubeadm.k8s.io/v1beta3
+apiVersion: kubeadm.k8s.io/v1beta4
 kind: InitConfiguration
 bootstrapTokens:
 - token: "$KUBEADM_BOOTSTRAP_TOKEN"
-    description: "kubeadm bootstrap token"
-    ttl: "24h"
+  description: "kubeadm bootstrap token"
+  ttl: "24h"
 nodeRegistration:
     criSocket: "unix:///var/run/containerd/containerd.sock"
     kubeletExtraArgs:
-    node-ip: "$KUBEADM_LOCAL_ENDPOINT"
+        - name: node-ip
+          value: "$KUBEADM_LOCAL_ENDPOINT"
 localAPIEndpoint:
     advertiseAddress: "$KUBEADM_LOCAL_ENDPOINT"
     bindPort: 6443
 skipPhases:
     - addon/kube-proxy
 ---
-# 稼働中のクラスタは kubeadm.k8s.io/v1beta4 / v1.37 系で、kube-system/kubeadm-config が正
-# (監査ログの設定などはここに無く、このファイルは追従していない)。v1beta3 の extraArgs はマップで書く。
-# kube-apiserver / etcd のトレース設定は v1.34 以降が前提なので、v1.32.1 のここではコメントにしてある
-# (apiserver.config.k8s.io/v1 の TracingConfiguration は 1.34 から。kubeadm v1.32 の etcd 3.5 には
-# --enable-distributed-tracing が無く --experimental-* だけで、その --experimental-* は 3.7 で削除済み)。
-# kubernetesVersion を上げるときにコメントを外す。
+# 稼働中のクラスタの設定は kube-system/kubeadm-config が正
+# (監査ログの設定などはここに無く、このファイルは追従していない)。v1beta4 の extraArgs は name / value のリストで書く。
 # refs: docs/runbooks/k8s-system-component-tracing.md, seichi-onp-k8s/cluster-boot-up/tracing/
-apiVersion: kubeadm.k8s.io/v1beta3
+apiVersion: kubeadm.k8s.io/v1beta4
 kind: ClusterConfiguration
 networking:
     serviceSubnet: "10.96.64.0/18"
@@ -447,31 +444,38 @@ networking:
 etcd:
     local:
         extraArgs:
-            listen-metrics-urls: http://0.0.0.0:2381
-            # (v1.34 以降) apiserver でサンプリングされたリクエストの span だけを記録する (0 = ParentBased(NeverSample))
-            # enable-distributed-tracing: "true"
-            # distributed-tracing-address: 127.0.0.1:4317
-            # distributed-tracing-sampling-rate: "0"
-kubernetesVersion: "v1.32.1"
+            - name: listen-metrics-urls
+              value: http://0.0.0.0:2381
+            # apiserver でサンプリングされたリクエストの span だけを記録する (0 = ParentBased(NeverSample))
+            - name: enable-distributed-tracing
+              value: "true"
+            - name: distributed-tracing-address
+              value: 127.0.0.1:4317
+            - name: distributed-tracing-sampling-rate
+              value: "0"
+kubernetesVersion: "v1.37.4"
 controlPlaneEndpoint: "${KUBE_API_SERVER_VIP}:8443"
 apiServer:
     certSANs:
         - k8s-api.onp-k8s.admin.local-tunnels.seichi.click
-    # (v1.34 以降) /etc/kubernetes/tracing/apiserver-tracing.yaml は上で配置済み
-    # extraArgs:
-    #     tracing-config-file: /etc/kubernetes/tracing/apiserver-tracing.yaml
-    # extraVolumes:
-    #     - name: tracing-config
-    #       hostPath: /etc/kubernetes/tracing/apiserver-tracing.yaml
-    #       mountPath: /etc/kubernetes/tracing/apiserver-tracing.yaml
-    #       readOnly: true
-    #       pathType: File
+    # /etc/kubernetes/tracing/apiserver-tracing.yaml は上で配置済み
+    extraArgs:
+        - name: tracing-config-file
+          value: /etc/kubernetes/tracing/apiserver-tracing.yaml
+    extraVolumes:
+        - name: tracing-config
+          hostPath: /etc/kubernetes/tracing/apiserver-tracing.yaml
+          mountPath: /etc/kubernetes/tracing/apiserver-tracing.yaml
+          readOnly: true
+          pathType: File
 controllerManager:
     extraArgs:
-        bind-address: "0.0.0.0"
+        - name: bind-address
+          value: "0.0.0.0"
 scheduler:
     extraArgs:
-        bind-address: "0.0.0.0"
+        - name: bind-address
+          value: "0.0.0.0"
 clusterName: "unchama-cloud"
 ---
 apiVersion: kubelet.config.k8s.io/v1beta1

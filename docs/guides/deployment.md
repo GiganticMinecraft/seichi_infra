@@ -8,7 +8,7 @@
 
 ## インフラ概要
 
-- 9台のベアメタルマシン（Proxmox）
+- 8台のベアメタルマシン（Proxmox）
 - 約208コアvCPU、約960GBメモリ
 - ネットワークストレージ: TrueNAS 3台 + Synology NAS 2台（iSCSI/NFS、合計20TiB超）、バックアップ用にProxmox Backup Server
 

@@ -12,12 +12,12 @@ SNIPPET_TARGET_PATH=/mnt/pve/${SNIPPET_TARGET_VOLUME}/snippets
 REPOSITORY_RAW_SOURCE_URL="https://raw.githubusercontent.com/GiganticMinecraft/seichi_infra/${TARGET_BRANCH}"
 VM_LIST=(
     #vmid #vmname             #cpu #mem  #targetip      #targethost
-    "1001 seichi-onp-k8s-cp-1 4    8192  192.168.16.151 unchama-sv-prox02"
-    "1002 seichi-onp-k8s-cp-2 4    8192  192.168.16.153 unchama-sv-prox04"
-    "1003 seichi-onp-k8s-cp-3 4    8192  192.168.16.154 unchama-sv-prox05"
-    "1101 seichi-onp-k8s-wk-1 6    24576 192.168.16.151 unchama-sv-prox02"
-    "1102 seichi-onp-k8s-wk-2 6    18432 192.168.16.153 unchama-sv-prox04"
-    "1103 seichi-onp-k8s-wk-3 6    24576 192.168.16.154 unchama-sv-prox05"
+    "1001 seichi-onp-k8s-cp-1 4    16384 192.168.16.152 unchama-sv-prox03"
+    "1002 seichi-onp-k8s-cp-2 4    16384 192.168.16.155 unchama-sv-prox06"
+    "1003 seichi-onp-k8s-cp-3 4    16384 192.168.16.150 unchama-sv-prox01"
+    "1101 seichi-onp-k8s-wk-1 24   92160 192.168.16.158 unchama-sv-prox09"
+    "1102 seichi-onp-k8s-wk-2 24   92160 192.168.16.159 unchama-sv-prox10"
+    "1103 seichi-onp-k8s-wk-3 24   92160 192.168.16.160 unchama-sv-prox11"
 )
 
 #endregion
@@ -26,12 +26,12 @@ VM_LIST=(
 
 #region create-template
 
-# download the image(ubuntu 24.04 LTS)
-wget https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img
+# download the image(ubuntu 26.04 LTS)
+wget https://cloud-images.ubuntu.com/resolute/current/resolute-server-cloudimg-amd64.img
 
 # install qemu-guest-agent to image using libguestfs-tools
 apt-get update && apt-get install libguestfs-tools -y
-virt-customize -a noble-server-cloudimg-amd64.img --install liburing2 --install qemu-guest-agent
+virt-customize -a resolute-server-cloudimg-amd64.img --install liburing2 --install qemu-guest-agent
 
 # create a new VM and attach Network Adaptor
 # vmbr0=Service Network Segment (192.168.0.0/20)
@@ -39,7 +39,7 @@ virt-customize -a noble-server-cloudimg-amd64.img --install liburing2 --install 
 qm create $TEMPLATE_VMID --cores 2 --memory 4096 --net0 virtio,bridge=vmbr0 --net1 virtio,bridge=vmbr1 --net2 virtio,bridge=vmbr2 --agent enabled=1,fstrim_cloned_disks=1 --name seichi-onp-k8s-template
 
 # import the downloaded disk to $TEMPLATE_BOOT_IMAGE_TARGET_VOLUME storage
-qm importdisk $TEMPLATE_VMID noble-server-cloudimg-amd64.img $TEMPLATE_BOOT_IMAGE_TARGET_VOLUME
+qm importdisk $TEMPLATE_VMID resolute-server-cloudimg-amd64.img $TEMPLATE_BOOT_IMAGE_TARGET_VOLUME
 
 # finally attach the new disk to the VM as scsi drive
 qm set $TEMPLATE_VMID --scsihw virtio-scsi-pci --scsi0 $TEMPLATE_BOOT_IMAGE_TARGET_VOLUME:vm-$TEMPLATE_VMID-disk-0
@@ -57,7 +57,7 @@ qm set $TEMPLATE_VMID --serial0 socket --vga serial0
 qm template $TEMPLATE_VMID
 
 # cleanup
-rm noble-server-cloudimg-amd64.img
+rm resolute-server-cloudimg-amd64.img
 
 #endregion
 

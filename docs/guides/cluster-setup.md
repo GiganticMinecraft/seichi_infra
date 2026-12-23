@@ -8,9 +8,9 @@
 
 ## 環境
 
-- Proxmox Virtual Environment 9.2.4（2026-07時点）
-- Ubuntu 24.04 LTS（cloudinit）
-- Kubernetes v1.36.2（2026-07時点）
+- Proxmox Virtual Environment 9.3.1（2026-12時点）
+- Ubuntu 26.04 LTS（cloudinit）
+- Kubernetes v1.37（2026-12時点。kubelet は v1.37.4、control plane は v1.37.1）
 - CNI: Cilium
 - 構成: 3 Control Plane + 3 Worker nodes
 
