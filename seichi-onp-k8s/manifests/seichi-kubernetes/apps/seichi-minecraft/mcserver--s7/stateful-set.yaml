@@ -269,7 +269,7 @@ spec:
             - name: REMOVE_OLD_MODS
               value: "TRUE"
 
-          image: ghcr.io/giganticminecraft/seichi_minecraft_server_production_s7:1.0.0@sha256:e838c1b1a418a92f2d11eb7aa30b8b8f7e8cf37ec09fa46401306634f58f8614
+          image: ghcr.io/giganticminecraft/seichi_minecraft_server_production_s7:1.0.0@sha256:0d2237a1bc6d76c53a93de6494c62364d814ae705e010c12a05294e40557fa12
           name: minecraft
           ports:
             - containerPort: 25565
