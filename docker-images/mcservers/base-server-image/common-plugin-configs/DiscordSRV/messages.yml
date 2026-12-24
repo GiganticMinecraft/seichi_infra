@@ -1,5 +1,5 @@
 # Original from
-# https://github.com/DiscordSRV/DiscordSRV/blob/339e5e81da67cfe6210679af775eb66a9b5033be/src/main/resources/messages/ja.yml
+# https://github.com/DiscordSRV/DiscordSRV/blob/7d1365f2043d09da3643dcb3b3862f3cf8e2502d/src/main/resources/messages/ja.yml
 
 # Discord -> Minecraft メッセージ
 #
@@ -29,6 +29,8 @@
 #                    例: NotchIsMe
 # %username%:       Discordでの名前。
 #                    例: Notch
+# %userid%:         person's ID on Discord
+#                    example: 1081004946872352958
 # %channelname%:    メッセージが来るチャンネルの名前
 #                    例: server-chat
 # %reply%:          メッセージが別のメッセージへの返信である場合に表示されるメッセージ。
@@ -44,6 +46,8 @@
 #                    例:NotchIsMe
 # %username%:       Discordで返信されているユーザーのユーザー名
 #                    例:ノッチ
+# %userid%:         the ID of the user that is being replied to on Discord
+#                    example: 1081004946872352958
 # %message%: 返信されるメッセージの内容
 #
 # 注: DiscordToMinecraftMessageReplyFormatをメッセージに表示する場合は、%reply%プレースホルダーがフォーマットで存在する必要があります。
@@ -51,7 +55,7 @@
 DiscordToMinecraftChatMessageFormat: "[<aqua>Discord</aqua> | %toprolecolor%%toprolealias%<reset>] %name%%reply% » %message%"
 DiscordToMinecraftChatMessageFormatNoRole: "[<aqua>Discord</aqua>] %name%%reply% » %message%"
 DiscordToMinecraftAllRolesSeparator: " | "
-DiscordToMinecraftMessageReplyFormat: " (に返信する %name%)"
+DiscordToMinecraftMessageReplyFormat: " (%name% への返信)"
 
 # Minecraft -> Discord メッセージ
 #
@@ -365,7 +369,7 @@ MinecraftPlayerAchievementMessage:
 # %tps%:           サーバーの平均TPS
 # PlaceholderAPIプレースホルダもサポートされています
 #
-ChannelTopicUpdaterChatChannelTopicFormat: "%playercount%/%playermax% 人が接続中 | %date%"
+ChannelTopicUpdaterChatChannelTopicFormat: "オンラインプレイヤー数 %playercount%/%playermax% | 接続したプレイヤーの総数 %totalplayers% | サーバー起動時間 %uptimemins% 分 | 最終更新 %date%"
 ChannelTopicUpdaterConsoleChannelTopicFormat: "TPS: %tps% | メモリー: %usedmemorygb%GB used/%freememorygb%GB free/%maxmemorygb%GB max | %serverversion%"
 # AtServerShutdownFormatsは%totalplayers%、%serverversion%、%date%のみをサポートしています。
 ChannelTopicUpdaterChatChannelTopicAtServerShutdownFormat: "サーバーはオフラインです | 接続したプレイヤーの総数 %totalplayers%"
@@ -411,14 +415,18 @@ ServerWatchdogMessage: "<t:%timestamp%:R> %guildowner%、サーバーが%timeout
 # アカウントをリンクしたときに使われるメッセージです
 #
 # 使用できるキーワード:
-# CodeGenerated:                %code%:         プレーヤーとアカウントをリンクするために生成されたコード
-#                               %botname%:      Discordボットの名前
+# UnknownCode/InvalidCode:      %code%:         プレーヤーとアカウントをリンクするために生成されたコード
+#                               %mention%:      Discordアカウントへのメンション
 # DiscordAccountLinked:         %name%:         Discordアカウントとリンクされた、Minecraftプレイヤーのプレイヤー名
 #                               %displayname%:  ユーザーのDiscordアカウントとMinecraftプレーヤーの表示名がリンクされていた
 #                               %uuid%:         Discordアカウントとリンクされた、MinecraftプレイヤーのUUID
+#                               %mention%:      Discordアカウントへのメンション
 # DiscordAccountAlreadyLinked:  %uuid%:         ユーザーのリンクされたMinecraftアカウントのMinecraftuuid
 #                               %username%:     ユーザーのリンクされたMinecraftアカウントのMinecraftユーザー名
+#                               %mention%:      Discordアカウントへのメンション
 # DiscordLinkedAccountRequired  %message%:      リンクされていないためにユーザーが送信できなかったメッセージ
+# CodeGenerated:                %code%:         プレーヤーとアカウントをリンクするために生成されたコード
+#                               %botname%:      Discordボットの名前
 # MinecraftAccountLinked:       %id%:           Minecraftアカウントとリンクされた、DiscordユーザーのID
 #                               %username%:     Minecraftアカウントとリンクされた、Discordユーザーの名前
 # LinkedCommandSuccess:         %name%:         ユーザーのMinecraftアカウントがリンクされているDiscordユーザーのdiscordユーザー名
@@ -426,7 +434,6 @@ ServerWatchdogMessage: "<t:%timestamp%:R> %guildowner%、サーバーが%timeout
 # MinecraftNobodyFound:         %target%:       結果が見つからない原因となった入力
 #
 # Discord
-CodeGenerated: "あなたのリンクコードは%code%です。あなたのアカウントとリンクするために、このコードだけを含むメッセージをDiscord上のボット(%botname%)にPMを送ってください。"
 UnknownCode: "そのようなコードは知りません。もう一度やり直してください。"
 InvalidCode: "それがあなたのコードで正しいですか？リンクコードは4文字の数字です。"
 DiscordAccountLinked: "あなたのDiscordアカウントは、%name% (%uuid%)とリンクしました"
@@ -434,6 +441,7 @@ DiscordAccountAlreadyLinked: "あなたは既に %username% にリンクされ�
 DiscordLinkedAccountRequired: "ゲームチャットに以下のメッセージを表示しようとしましたが、このサーバーではあなたのMinecraftアカウントをDiscordアカウントにリンクさせる必要があります。リンクさせるには、ゲーム内で `/discord link` を実行してください。 \n```%message%```"
 DiscordLinkedAccountCheckFailed: "アカウントがリンクされているかどうかを確認できません。しばらくしてからもう一度お試しください"
 # Minecraft
+CodeGenerated: "あなたのリンクコードは%code%です。あなたのアカウントとリンクするために、このコードだけを含むメッセージをDiscord上のボット(%botname%)にPMを送ってください。"
 ClickToCopyCode: "クリックしてコピー"
 MinecraftAccountLinked: "&bあなたのUUIDは、Discordユーザー%username% (%id%)とリンクしました"
 MinecraftAccountAlreadyLinked: "&bあなたのMinecraftアカウントはすでにDiscordアカウントに関連付けられています。 もしあなたがパーミッションを持っていれば、/discord unlinkを実行して2つのリンクを解除することができます。"
