@@ -51,7 +51,7 @@ jobs:
           #     java_version_component_in_tag + digest pinning で行うこととしている。
           - mcserver_base_image_repo: itzg/minecraft-server
             mcserver_base_image_tag: java8-jdk
-            mcserver_base_image_digest: "sha256:792e8c9e28c35e03baed94a7155d80fed050f0596c67dfbf5530ada698de8111"
+            mcserver_base_image_digest: "sha256:8ab343693a0d4311a6fce30755bb75844972a9cd466600a429896e174f0d5569"
             java_version_component_in_tag: java8-jdk
           - mcserver_base_image_repo: ghcr.io/giganticminecraft/itzg-minecraft-server
             mcserver_base_image_tag: java17
@@ -59,7 +59,7 @@ jobs:
             java_version_component_in_tag: java17-jdk
           - mcserver_base_image_repo: itzg/minecraft-server
             mcserver_base_image_tag: java21-jdk
-            mcserver_base_image_digest: "sha256:08d62a01193a93245831745fd09cc500b8a2027b1ab813a17601a8ea61ef8c10"
+            mcserver_base_image_digest: "sha256:8f3dcbaa91e2cfef443416288cdd27fdc3f3a8f84eca53ad135b956d0d564edf"
             java_version_component_in_tag: java21-jdk
 
     steps:
