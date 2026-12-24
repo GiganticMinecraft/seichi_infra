@@ -155,7 +155,7 @@ data:
     # DiscordChatChannelRolesSelection：すべてのユーザーの役割から除外する必要がある役割のリスト
     # DiscordChatChannelRoleAliases: ロールエイリアスのリスト（Minecraftメッセージで使用するロールの代替名）
     #
-    DiscordChatChannelDiscordToMinecraft: true
+    DiscordChatChannelDiscordToMinecraft: false
     DiscordChatChannelMinecraftToDiscord: true
     DiscordChatChannelTruncateLength: 256
     DiscordChatChannelTranslateMentions: true
