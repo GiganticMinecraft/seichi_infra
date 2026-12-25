@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Download Pluto
-        uses: FairwindsOps/pluto/github-action@7008f80c9970143a41c759f190607bdef52f8575 # master
+        uses: FairwindsOps/pluto/github-action@b9e5b9496cc60dfab6bb30a9098c5cfa20e63def # master
 
       - name: Use pluto
         run: |
