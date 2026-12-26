@@ -240,7 +240,7 @@ spec:
             - name: OTEL_SERVICE_NAME
               value: "mcserver-votelistener"
 
-          image: ghcr.io/giganticminecraft/seichi_minecraft_server_production_votelistener:1.0.0@sha256:4124336d7244ddc51fdaede31ee30683a896d31897f15520023b33e1e7da670b
+          image: ghcr.io/giganticminecraft/seichi_minecraft_server_production_votelistener:1.0.0@sha256:374b4024e0e2be39d0174112ab934889b2e84ff15469bc6f6de4806e9ad78965
           name: minecraft
           ports:
             - containerPort: 25565
