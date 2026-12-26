@@ -317,6 +317,11 @@ spec:
             # /downloaded-plugins: Garage からダウンロードしたプラグインを配置
             # /plugins: common イメージや各サーバ個別のイメージの中にそれぞれ含まれる設定ファイルを配置
             # Note: Docker の COPY 命令は、同名ディレクトリが存在する場合は、再帰的に中身がマージされ、同名ファイルは上書きされる
+            # DiscordSRV の更新確認 (raw.githubusercontent.com / api.github.com) を止める。
+            # DiscordSRV は環境変数 NoUpdateChecks が設定されていれば、値に関係なく更新確認をしない。
+            - name: NoUpdateChecks
+              value: "true"
+
             - name: COPY_PLUGINS_SRC
               value: |-
                 /downloaded-plugins
@@ -355,6 +360,17 @@ spec:
             failureThreshold: 18
 
           volumeMounts:
+            # プラグインの利用統計 (bStats / MCStats) を止める設定ファイル (../plugin-telemetry-opt-out/)。
+            # /plugins ディレクトリそのものではなく、subPath でファイル単位にマウントする。
+            - name: plugin-telemetry-opt-out
+              mountPath: /plugins/bStats/config.yml
+              subPath: bStats-config.yml
+              readOnly: true
+            - name: plugin-telemetry-opt-out
+              mountPath: /plugins/PluginMetrics/config.yml
+              subPath: PluginMetrics-config.yml
+              readOnly: true
+
             # itzg/minecraft-server は /config に設定ファイルをマウントしておけばコピーをしてくれる。
             # 環境変数の置き換えはPrefix等の設定が必要なので、必要になったら設定するように。
             # https://github.com/itzg/docker-minecraft-server/tree/9458005b5bd78b8139e13e66c29a449a12dd6218#replacing-variables-inside-configs
@@ -395,6 +411,12 @@ spec:
               mountPath: /data
 
       volumes:
+        # プラグインの利用統計を止める設定ファイル。ConfigMap が無くても起動できるよう optional にする。
+        - name: plugin-telemetry-opt-out
+          configMap:
+            name: plugin-telemetry-opt-out
+            optional: true
+
         # mod-downloaderからプラグインをinitContainerでダウンロードしてMinecraftに受け渡すためのvolume
         - name: mod-downloader-volume
           emptyDir: {}

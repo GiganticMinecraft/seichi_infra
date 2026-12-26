@@ -140,6 +140,11 @@ spec:
                 rg flag -w world_2 __global__ use allow
                 rg flag -w world_2 __global__ deny-spawn WANDERING_TRADER
 
+            # DiscordSRV の更新確認 (raw.githubusercontent.com / api.github.com) を止める。
+            # DiscordSRV は環境変数 NoUpdateChecks が設定されていれば、値に関係なく更新確認をしない。
+            - name: NoUpdateChecks
+              value: "true"
+
             - name: COPY_PLUGINS_SRC
               value: |-
                 /downloaded-plugins
@@ -177,6 +182,17 @@ spec:
             failureThreshold: 18
 
           volumeMounts:
+            # プラグインの利用統計 (bStats / MCStats) を止める設定ファイル (../plugin-telemetry-opt-out/)。
+            # /plugins ディレクトリそのものではなく、subPath でファイル単位にマウントする。
+            - name: plugin-telemetry-opt-out
+              mountPath: /plugins/bStats/config.yml
+              subPath: bStats-config.yml
+              readOnly: true
+            - name: plugin-telemetry-opt-out
+              mountPath: /plugins/PluginMetrics/config.yml
+              subPath: PluginMetrics-config.yml
+              readOnly: true
+
             - name: mod-downloader-volume
               mountPath: /downloaded-plugins
 
@@ -184,6 +200,12 @@ spec:
               mountPath: /data
 
       volumes:
+        # プラグインの利用統計を止める設定ファイル。ConfigMap が無くても起動できるよう optional にする。
+        - name: plugin-telemetry-opt-out
+          configMap:
+            name: plugin-telemetry-opt-out
+            optional: true
+
         - name: mod-downloader-volume
           emptyDir: {}
 
