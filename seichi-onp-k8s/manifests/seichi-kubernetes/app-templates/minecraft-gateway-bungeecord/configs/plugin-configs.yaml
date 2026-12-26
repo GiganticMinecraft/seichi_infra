@@ -3,6 +3,12 @@ metadata:
   name: bungeecord-plugin-configs
 apiVersion: v1
 data:
+  # bStats の全体設定。enabled: false で、bStats を使う全プラグイン
+  # (bungeecord-prometheus-exporter など) の送信 (bstats.org) が止まる。
+  # egress を toFQDNs で絞っていて、bstats.org には出られないため。serverUuid は bStats が自動で書き足す。
+  bStats-config.yml: |
+    enabled: false
+    logFailedRequests: false
   BungeeCordPrometheusExporter-config.json: |
     {
       "host": "0.0.0.0",
