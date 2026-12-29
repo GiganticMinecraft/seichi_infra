@@ -3,11 +3,20 @@
 # ここに書いたドメインを引いて返ってきた IP だけに出られる。
 # 許可するドメインは、2026-12-22 に Hubble の DNS の記録とフローの宛先名で確認したもの。
 # 利用統計 (bStats / MCStats / CoreProtect の統計 / stats.grafana.org) とプラグインの更新確認
-# (GitHub / update.coreprotect.net / spraxdev.github.io) は許可しない。送信元の設定で止める方針。
+# (update.coreprotect.net / spraxdev.github.io / mcserver からの GitHub) は許可しない。送信元の設定で止める方針。
+# GitHub は、必要なワークロードにだけ許可する (Grafana のログイン、bungeecord の起動時のダウンロード、
+# seichiassist-downloader)。
 #
 # - mcserver 全台: Mojang の認証 (sessionserver / api.mojang.com 443)、スキン (textures.minecraft.net 80)、
-#   Discord 連携 (discord.com / gateway.discord.gg 443)。lobby はさらに proxycheck.io 443 (VPN 判定)
-# - seichi-portal-backend / babyrite / idea-reaction: Discord 443
+#   Discord 連携 (discord.com / *.discord.gg 443)、Paper / Minecraft の jar の取得 (fill.papermc.io /
+#   fill-data.papermc.io / launcher.mojang.com / piston-data.mojang.com 443)。lobby はさらに proxycheck.io 443 (VPN 判定)
+# - seichi-portal-frontend: Minecraft アカウントでのログイン (user.auth.xboxlive.com / xsts.auth.xboxlive.com /
+#   api.minecraftservices.com 443)、Discord OAuth (discord.com 443。設定からの推定)
+# - seichi-portal-backend: Discord 443、api.minecraftservices.com 443 (用途は未確認)
+# - babyrite / idea-reaction: Discord 443
+# - Argo Workflows の Pod: Discord 443 (バックアップ失敗時の通知。ClusterWorkflowTemplate
+#   backup-failure-notification を onExit で使う。seichiassist-downloader の分は
+#   allow--seichiassist-downloader-workflow.yaml)
 #   (portal-backend の Turnstile は allow--from-seichi-portal-backend--to-cloudflare-turnstile.yaml)
 # - tailscale-approval-bot: Discord 443、Tailscale の API (api.tailscale.com 443。tailscale-client-go v2 の既定の接続先)
 apiVersion: cilium.io/v2
@@ -35,7 +44,16 @@ specs:
         protocol: TCP
   - toFQDNs:
     - matchName: discord.com
-    - matchName: gateway.discord.gg
+    - matchPattern: '*.discord.gg'
+    toPorts:
+    - ports:
+      - port: '443'
+        protocol: TCP
+  - toFQDNs:
+    - matchName: fill.papermc.io
+    - matchName: fill-data.papermc.io
+    - matchName: launcher.mojang.com
+    - matchName: piston-data.mojang.com
     toPorts:
     - ports:
       - port: '443'
@@ -61,7 +79,41 @@ specs:
   egress:
   - toFQDNs:
     - matchName: discord.com
-    - matchName: gateway.discord.gg
+    - matchPattern: '*.discord.gg'
+    toPorts:
+    - ports:
+      - port: '443'
+        protocol: TCP
+- endpointSelector:
+    matchLabels:
+      app: seichi-portal-frontend
+  egress:
+  - toFQDNs:
+    - matchName: user.auth.xboxlive.com
+    - matchName: xsts.auth.xboxlive.com
+    - matchName: api.minecraftservices.com
+    - matchName: discord.com
+    toPorts:
+    - ports:
+      - port: '443'
+        protocol: TCP
+- endpointSelector:
+    matchLabels:
+      app: seichi-portal-backend
+  egress:
+  - toFQDNs:
+    - matchName: api.minecraftservices.com
+    toPorts:
+    - ports:
+      - port: '443'
+        protocol: TCP
+- endpointSelector:
+    matchExpressions:
+    - key: workflows.argoproj.io/completed
+      operator: Exists
+  egress:
+  - toFQDNs:
+    - matchName: discord.com
     toPorts:
     - ports:
       - port: '443'
@@ -72,7 +124,7 @@ specs:
   egress:
   - toFQDNs:
     - matchName: discord.com
-    - matchName: gateway.discord.gg
+    - matchPattern: '*.discord.gg'
     toPorts:
     - ports:
       - port: '443'

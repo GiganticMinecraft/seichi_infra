@@ -3,7 +3,9 @@
 # ここに書いたドメインを引いて返ってきた IP だけに出られる。
 # 許可するドメインは、2026-12-22 に Hubble の DNS の記録とフローの宛先名で確認したもの。
 # 利用統計 (bStats / MCStats / CoreProtect の統計 / stats.grafana.org) とプラグインの更新確認
-# (GitHub / update.coreprotect.net / spraxdev.github.io) は許可しない。送信元の設定で止める方針。
+# (update.coreprotect.net / spraxdev.github.io / mcserver からの GitHub) は許可しない。送信元の設定で止める方針。
+# GitHub は、必要なワークロードにだけ許可する (Grafana のログイン、bungeecord の起動時のダウンロード、
+# seichiassist-downloader)。
 #
 # - bungeecord: プレイヤーの認証 (sessionserver.mojang.com 443)
 # - bungeecord の起動時のダウンロード (Pod に永続ボリュームが無く、起動のたびに取り直す。止めると起動しない):
