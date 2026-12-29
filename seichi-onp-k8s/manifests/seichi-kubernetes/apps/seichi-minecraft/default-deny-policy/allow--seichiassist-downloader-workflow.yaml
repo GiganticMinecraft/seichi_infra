@@ -1,0 +1,35 @@
+# seichiassist-downloader の Workflow (sensor がリリースの webhook を受けて作る) の Pod の通信。
+# 全 Workflow 共通の kube-apiserver / tempo は allow--argo-workflows.yaml にある。
+# - download-release: github.com から SeichiAssist.jar を wget する。リリースの成果物は
+#   release-assets.githubusercontent.com へ 302 で飛ばされる
+# - upload-artifact: Garage の S3 API (3900) に jar を置く
+# - send-discord-embed / send-discord-embed-for-master: Discord の webhook (discord.com) に通知する。
+#   master のときは alpine で apk add curl jq を実行するので dl-cdn.alpinelinux.org も要る
+# 2026-12-20 22:34〜22:44 JST の実行 (develop-16ca70301ff6) の記録と WorkflowTemplate から作った
+# (当時は DNS の可視化の前で、world 宛てのドメインは WorkflowTemplate からの推定)。
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow--seichiassist-downloader-workflow
+spec:
+  endpointSelector:
+    matchLabels:
+      io.cilium.k8s.policy.serviceaccount: seichiassist-downloader-workflow-sa
+  egress:
+  - toServices:
+    - k8sService:
+        serviceName: garage
+        namespace: garage
+    toPorts:
+    - ports:
+      - port: '3900'
+        protocol: TCP
+  - toFQDNs:
+    - matchName: github.com
+    - matchName: release-assets.githubusercontent.com
+    - matchName: discord.com
+    - matchName: dl-cdn.alpinelinux.org
+    toPorts:
+    - ports:
+      - port: '443'
+        protocol: TCP
