@@ -3,6 +3,10 @@
 # 通信 (この期間は明示 Deny の audit で全部の通信が AUDIT として残っていた) から作った。
 #
 # Argo Events (seichiassist-downloader) の sensor / eventsource → eventbus (NATS 4222)。
+# eventbus は 3 台構成で、レプリカどうしが NATS のクラスタのポート (6222) でつながる。
+# リリースの webhook の経路: GitHub → Cloudflare Tunnel (cloudflared-tunnel-argo-wf-proxy)
+# → argo-wf-proxy (nginx) 80 → eventsource 12000。webhook が届いたときだけ流れる。
+# eventsource は GitHub 型で、起動時に GitHub の API (api.github.com) で webhook を登録・確認する。
 # sensor は Workflow を作るので kube-apiserver へも出る (24 時間の記録には出ていないが、
 # 発火時に必要になる)。
 apiVersion: cilium.io/v2
@@ -41,4 +45,60 @@ specs:
     toPorts:
     - ports:
       - port: '6443'
+        protocol: TCP
+- endpointSelector:
+    matchLabels:
+      eventbus-name: seichiassist-downloader
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        eventbus-name: seichiassist-downloader
+    toPorts:
+    - ports:
+      - port: '6222'
+        protocol: TCP
+  egress:
+  - toEndpoints:
+    - matchLabels:
+        eventbus-name: seichiassist-downloader
+    toPorts:
+    - ports:
+      - port: '6222'
+        protocol: TCP
+- endpointSelector:
+    matchLabels:
+      app: argo-wf-proxy
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: cloudflared-tunnel-exits
+    toPorts:
+    - ports:
+      - port: '80'
+        protocol: TCP
+  egress:
+  - toEndpoints:
+    - matchLabels:
+        eventsource-name: seichiassist-downloader
+    toPorts:
+    - ports:
+      - port: '12000'
+        protocol: TCP
+- endpointSelector:
+    matchLabels:
+      eventsource-name: seichiassist-downloader
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        app: argo-wf-proxy
+    toPorts:
+    - ports:
+      - port: '12000'
+        protocol: TCP
+  egress:
+  - toFQDNs:
+    - matchName: api.github.com
+    toPorts:
+    - ports:
+      - port: '443'
         protocol: TCP
