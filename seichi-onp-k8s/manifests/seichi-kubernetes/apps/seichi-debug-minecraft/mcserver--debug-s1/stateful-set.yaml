@@ -321,14 +321,14 @@ spec:
                 rg flag -w world_SW_the_end __global__ deny-spawn ENDER_DRAGON
                 mv reload
 
-            # /downloaded-plugins: Garage からダウンロードしたプラグインを配置
-            # /plugins: common イメージや各サーバ個別のイメージの中にそれぞれ含まれる設定ファイルを配置
-            # Note: Docker の COPY 命令は、同名ディレクトリが存在する場合は、再帰的に中身がマージされ、同名ファイルは上書きされる
             # DiscordSRV の更新確認 (raw.githubusercontent.com / api.github.com) を止める。
             # DiscordSRV は環境変数 NoUpdateChecks が設定されていれば、値に関係なく更新確認をしない。
             - name: NoUpdateChecks
               value: "true"
 
+            # /downloaded-plugins: Garage からダウンロードしたプラグインを配置
+            # /plugins: common イメージや各サーバ個別のイメージの中にそれぞれ含まれる設定ファイルを配置
+            # Note: Docker の COPY 命令は、同名ディレクトリが存在する場合は、再帰的に中身がマージされ、同名ファイルは上書きされる
             - name: COPY_PLUGINS_SRC
               value: |-
                 /downloaded-plugins
@@ -418,11 +418,12 @@ spec:
               mountPath: /data
 
       volumes:
-        # プラグインの利用統計を止める設定ファイル。ConfigMap が無くても起動できるよう optional にする。
+        # プラグインの利用統計を止める設定ファイル。optional にはしない: ConfigMap が無いと subPath の
+        # マウント先に config.yml という名前のディレクトリができ、itzg の /plugins の同期が
+        # FileAlreadyExistsException で失敗する (起動が止まる)。ConfigMap ができるまで Pod を待たせる。
         - name: plugin-telemetry-opt-out
           configMap:
             name: plugin-telemetry-opt-out
-            optional: true
 
         # mod-downloaderからプラグインをinitContainerでダウンロードしてMinecraftに受け渡すためのvolume
         - name: mod-downloader-volume

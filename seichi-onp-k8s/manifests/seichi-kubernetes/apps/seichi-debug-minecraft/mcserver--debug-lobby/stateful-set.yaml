@@ -200,11 +200,12 @@ spec:
               mountPath: /data
 
       volumes:
-        # プラグインの利用統計を止める設定ファイル。ConfigMap が無くても起動できるよう optional にする。
+        # プラグインの利用統計を止める設定ファイル。optional にはしない: ConfigMap が無いと subPath の
+        # マウント先に config.yml という名前のディレクトリができ、itzg の /plugins の同期が
+        # FileAlreadyExistsException で失敗する (起動が止まる)。ConfigMap ができるまで Pod を待たせる。
         - name: plugin-telemetry-opt-out
           configMap:
             name: plugin-telemetry-opt-out
-            optional: true
 
         - name: mod-downloader-volume
           emptyDir: {}
