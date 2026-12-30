@@ -52,7 +52,7 @@ spec:
             - name: mod-downloader-volume
               mountPath: /downloaded-plugins
       containers:
-        - image: ghcr.io/giganticminecraft/seichi_minecraft_server_production_one_day_to_reset:1.0.0@sha256:449e662361fa25d4ef05dbbd91d078edd044137f890719d2f2931b0968c6d14a
+        - image: ghcr.io/giganticminecraft/seichi_minecraft_server_production_one_day_to_reset:1.0.0@sha256:69830a7496405b4148fb8ca25665813e81d365f3fa324d8c5ef25aa8640c2789
           name: minecraft
           resources:
             requests:
