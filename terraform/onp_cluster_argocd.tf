@@ -4,7 +4,7 @@ resource "helm_release" "onp_cluster_argocd" {
   chart      = "argo-cd"
   name       = "argocd"
   namespace  = "argocd"
-  version    = "10.20.14"
+  version    = "10.21.1"
 
   reset_values    = true
   recreate_pods   = true
