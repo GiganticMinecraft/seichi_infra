@@ -1,0 +1,20 @@
+# プラグインの利用統計 (bStats / MCStats) を全プラグインまとめて止める設定ファイル。
+# egress を toFQDNs で絞っているので、送り先 (bstats.org / report.mcstats.org) には出られない。
+# 送信をやめさせて、止められた通信が AUDIT / DROPPED として残り続けないようにする。
+#
+# 各 mcserver の StatefulSet が、subPath で /plugins/bStats/config.yml と
+# /plugins/PluginMetrics/config.yml にマウントする。itzg/minecraft-server が起動時に
+# COPY_PLUGINS_SRC で /plugins を /data/plugins にコピーするので、起動のたびにこの内容に戻る。
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: plugin-telemetry-opt-out
+data:
+  # bStats の全体設定。enabled: false で、bStats を使う全プラグイン (と Paper 本体) の送信が止まる。
+  # serverUuid は bStats が自動で書き足す。
+  bStats-config.yml: |
+    enabled: false
+    logFailedRequests: false
+  # 古い MCStats (PluginMetrics) の全体設定。opt-out: true で送信が止まる。
+  PluginMetrics-config.yml: |
+    opt-out: true

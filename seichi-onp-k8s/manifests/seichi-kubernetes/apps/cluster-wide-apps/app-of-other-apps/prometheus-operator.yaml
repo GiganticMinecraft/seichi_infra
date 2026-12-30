@@ -87,6 +87,12 @@ spec:
           plugins:
             - isovalent-hubble-datasource
           grafana.ini:
+            # 外向きの通信を toFQDNs で絞っているので、Grafana への利用統計の送信 (stats.grafana.org) を止める。
+            # 更新の確認 (grafana.com) も不要なので止める。プラグインのインストールは PVC に残っているものを使う。
+            analytics:
+              reporting_enabled: false
+              check_for_updates: false
+              check_for_plugin_updates: false
             log:
               level: warn
             server:

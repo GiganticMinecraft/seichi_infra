@@ -205,6 +205,14 @@ spec:
           pprof:
             enabled: true
 
+        # 全 collector (alloy-logs / alloy-profiles / alloy-receiver / alloy-singleton) に共通の設定。
+        # 外向きの通信を toFQDNs で絞っているので、Grafana への利用統計の送信 (stats.grafana.org) を止める。
+        # (alloy チャートの alloy.enableReporting: false で --disable-reporting が付く)
+        collectorCommon:
+          alloy:
+            alloy:
+              enableReporting: false
+
         collectors:
           alloy-singleton:
             presets: [singleton]
