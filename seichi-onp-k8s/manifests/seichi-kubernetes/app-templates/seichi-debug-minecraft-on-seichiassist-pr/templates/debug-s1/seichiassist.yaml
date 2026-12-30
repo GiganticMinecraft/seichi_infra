@@ -22,7 +22,7 @@ spec:
     spec:
       initContainers:
         - name: mod-downloader
-          image: ghcr.io/giganticminecraft/mod-downloader:1.0.0@sha256:25d5427fc2d3168ed9df3e65b77594b79231dd4e82b940de0695a40bf0b6a09a
+          image: ghcr.io/giganticminecraft/mod-downloader:1.0.0@sha256:d413e440b975102211371271c792aa7352dc4f13b3356123bcf7efd6efc3c186
           env:
             - name: S3_ENDPOINT
               value: garage.garage.svc.cluster.local:3900
@@ -46,7 +46,7 @@ spec:
             - name: mod-downloader-volume
               mountPath: /downloaded-plugins
         - name: world-downloader
-          image: ghcr.io/giganticminecraft/mod-downloader:1.0.0@sha256:25d5427fc2d3168ed9df3e65b77594b79231dd4e82b940de0695a40bf0b6a09a
+          image: ghcr.io/giganticminecraft/mod-downloader:1.0.0@sha256:d413e440b975102211371271c792aa7352dc4f13b3356123bcf7efd6efc3c186
           env:
             - name: S3_ENDPOINT
               value: garage.garage.svc.cluster.local:3900
