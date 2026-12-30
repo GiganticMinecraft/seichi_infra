@@ -82,7 +82,7 @@ spec:
               value: >-
                 -javaagent:/jmx-exporter/jmx-exporter-javaagent.jar=18321:/jmx-exporter/jmx-exporter-config.yaml
 
-          image: itzg/mc-proxy:java21@sha256:41d079dcca01bd27536fd9e8df868e6c6a54b01e2f129cfabd43956faa8e0c87
+          image: itzg/mc-proxy:java21@sha256:048505d2cf510e378d2b7b47a6bd21b02ba490a6ecb79738c609c28ac051cc49
           name: bungeecord
           ports:
             - containerPort: 25577
