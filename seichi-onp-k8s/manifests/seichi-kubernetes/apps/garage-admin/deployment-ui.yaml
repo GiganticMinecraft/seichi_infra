@@ -24,7 +24,7 @@ spec:
           # main への push ごとに :latest を上書き push する。Renovate (pinDigests) が
           # :latest の digest の変化を検知して更新 PR を出す。特定コミットに固定して
           # ロールバックしたいときは sha-<commit> タグの digest を指定する
-          image: ghcr.io/giganticminecraft/garage-admin-console-frontend:latest@sha256:232f632de430bd20f0d320c0db69105714363be246aaa3229867a0470eb19343
+          image: ghcr.io/giganticminecraft/garage-admin-console-frontend:latest@sha256:75a7b5f0e2a36bec54efebc5eafbbd7784a1fddfedf5cf3dfc9d17ac2b48a1fd
           ports:
             - containerPort: 80
           resources:
