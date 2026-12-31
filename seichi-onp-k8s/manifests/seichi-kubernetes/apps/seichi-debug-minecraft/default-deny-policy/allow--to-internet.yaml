@@ -44,6 +44,8 @@ specs:
     - matchName: fill-data.papermc.io
     - matchName: launcher.mojang.com
     - matchName: piston-data.mojang.com
+    - matchName: launchermeta.mojang.com
+    - matchName: piston-meta.mojang.com
     toPorts:
     - ports:
       - port: '443'

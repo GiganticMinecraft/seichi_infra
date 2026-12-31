@@ -9,7 +9,8 @@
 #
 # - mcserver 全台: Mojang の認証 (sessionserver / api.mojang.com 443)、スキン (textures.minecraft.net 80)、
 #   Discord 連携 (discord.com / *.discord.gg 443)、Paper / Minecraft の jar の取得 (fill.papermc.io /
-#   fill-data.papermc.io / launcher.mojang.com / piston-data.mojang.com 443)。lobby はさらに proxycheck.io 443 (VPN 判定)
+#   fill-data.papermc.io / launcher.mojang.com / piston-data.mojang.com、マニフェストの launchermeta.mojang.com /
+#   piston-meta.mojang.com 443)。lobby はさらに proxycheck.io 443 (VPN 判定)
 # - seichi-portal-frontend: Minecraft アカウントでのログイン (user.auth.xboxlive.com / xsts.auth.xboxlive.com /
 #   api.minecraftservices.com 443)、Discord OAuth (discord.com 443。設定からの推定)
 # - seichi-portal-backend: Discord 443、api.minecraftservices.com 443 (用途は未確認)
@@ -54,6 +55,8 @@ specs:
     - matchName: fill-data.papermc.io
     - matchName: launcher.mojang.com
     - matchName: piston-data.mojang.com
+    - matchName: launchermeta.mojang.com
+    - matchName: piston-meta.mojang.com
     toPorts:
     - ports:
       - port: '443'
