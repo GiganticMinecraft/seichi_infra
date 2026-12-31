@@ -289,7 +289,7 @@ spec:
                 rg flag -w world_SW_the_end __global__ deny-spawn ENDER_DRAGON
                 mv reload
 
-          image: ghcr.io/giganticminecraft/seichi_minecraft_server_debug_seichi_1:1.0.0@sha256:6779526a10ad625630953633ad2855065448fb247bb1de4e39654f9fdd6472b3
+          image: ghcr.io/giganticminecraft/seichi_minecraft_server_debug_seichi_1:1.0.0@sha256:1df4da8c9e4433b7ce4c2eee6ec56fcb88dde81a0c7f9088c5cd762115cb7545
           name: minecraft
           ports:
             - containerPort: 25565
