@@ -81,7 +81,7 @@ spec:
           # CI が default branch への merge ごとに :master を上書き push する。
           # Renovate (pinDigests) が :master の digest の変化を検知して更新 PR を出す。
           # 特定コミットに固定してロールバックしたいときは sha-<commit> タグの digest を指定する
-          image: ghcr.io/giganticminecraft/seichi-game-data-server:master@sha256:23ee905038e64a78e7878f511bcdf74f7240e4c27ba82a53947dbd88c7b62423
+          image: ghcr.io/giganticminecraft/seichi-game-data-server:master@sha256:c5498f6a4ce6e9d0d8ec6ac9299c6d644dc304414a754264b034973dd92266a2
           imagePullPolicy: Always
           name: seichi-game-data-server
           ports:
